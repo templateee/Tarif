@@ -1,313 +1,517 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Tarif RS — Template Operasi & Flat</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (XLSX) CDN -->
+  <title>Template Tarif</title>
+  <!-- Library SheetJS untuk ekspor berkas Excel (.xlsx) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    ::-webkit-scrollbar {
-      width: 9px;
-      height: 10px;
+    /* ===================================================================== */
+    /* INTERNAL CSS — DARK MODE CLEAN & MINIMALIST (ZERO CDN CSS)            */
+    /* ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    ::-webkit-scrollbar-track {
-      background: #060911;
+
+    :root {
+      --bg-base: #0b1120;
+      --bg-nav: #080d19;
+      --bg-panel: #111827;
+      --bg-hover: #1e293b;
+      --border-main: #1e293b;
+      --border-light: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #fbbf24;
+      --blue-soft: #93c5fd;
+      --teal-soft: #5eead4;
+      --indigo-soft: #818cf8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #263345;
-      border-radius: 5px;
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: hidden;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3b4f6b;
+
+    /* Scrollbar minimalis */
+    ::-webkit-scrollbar { width: 8px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #060911; }
+    ::-webkit-scrollbar-thumb { background: #263345; border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4f6b; }
+
+    /* Utilitas tampilan */
+    .hidden { display: none !important; }
+    .flex { display: flex !important; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: var(--font-mono); }
+
+    svg.icon-sm {
+      width: 14px;
+      height: 14px;
+      min-width: 14px;
+      min-height: 14px;
+      display: inline-block;
+      vertical-align: middle;
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
+
+    /* Notifikasi Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      transition: all 0.22s ease;
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    .toast-item.show {
+      transform: translateY(0);
       opacity: 1;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    .toast-emerald { background: var(--emerald); color: #020617; }
+    .toast-cyan    { background: var(--cyan);    color: #020617; }
+    .toast-amber   { background: var(--amber);   color: #020617; }
+    .toast-rose    { background: #f43f5e;        color: #ffffff; }
+
+    /* Bilah Navigasi Atas */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(8, 13, 25, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-main);
     }
-    /* Sticky kiri untuk Template Operasi: Checkbox+Row# (74px) + Col A (124px) + Col B (92px) = 290px */
+    .nav-inner {
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      display: none !important;
+    }
+
+    /* Tab Menu Utama */
+    .menu-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-main);
+    }
+    .menu-tab-btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .menu-tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .menu-tab-btn.active {
+      background-color: var(--cyan);
+      color: #020617;
+      box-shadow: 0 2px 6px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Strip Kontrol Input & Aksi */
+    .control-strip {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-main);
+    }
+    .control-inner {
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Switcher Pilihan Kategori per Menu */
+    .option-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-main);
+    }
+    .option-pill-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .option-pill-btn:hover {
+      color: #ffffff;
+    }
+    .option-pill-btn.active {
+      background-color: var(--cyan);
+      color: #020617;
+      font-weight: 700;
+    }
+
+    /* Kartu Input Angka */
+    .input-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-main);
+      border-radius: 10px;
+      padding: 6px 11px;
+      transition: border-color 0.15s ease;
+    }
+    .input-card:focus-within.focus-cyan { border-color: var(--cyan); }
+    .input-card:focus-within.focus-emerald { border-color: var(--emerald); }
+    .input-card:focus-within.focus-amber { border-color: var(--amber); }
+
+    .input-card label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .input-card input.num-input {
+      width: 132px;
+      background: transparent;
+      border: none;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+    .input-card input.num-input::placeholder,
+    .mini-input-card input.num-input::placeholder {
+      color: #475569;
+      font-weight: 500;
+    }
+
+    /* Checkbox & Tombol Aksi */
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .chk-label:hover { background: rgba(255, 255, 255, 0.04); }
+    .chk-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-dark {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    .btn-dark:hover { background-color: #334155; }
+
+    .btn-cyan {
+      background-color: var(--cyan);
+      color: #020617;
+    }
+    .btn-cyan:hover { background-color: #7dd3fc; }
+
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: #020617;
+    }
+    .btn-emerald:hover { background-color: #34d399; }
+
+    /* Kontainer Matriks Utama */
+    .matrix-main {
+      flex: 1 1 0%;
+      display: flex;
+      flex-direction: column;
+      max-width: 1920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+    .grid-viewport {
+      flex: 1 1 0%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: calc(100vh - 135px);
+      min-height: 420px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    table.matrix-table {
+      border-collapse: collapse;
+      font-size: 12px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      width: max-content;
+    }
+    table.matrix-table td {
+      vertical-align: middle;
+    }
+
+    /* Kolom Sticky Kiri */
     .op-st-chk { position: sticky; left: 0; z-index: 25; width: 74px; min-width: 74px; max-width: 74px; }
     .op-st-a   { position: sticky; left: 74px; z-index: 24; width: 124px; min-width: 124px; max-width: 124px; }
     .op-st-b   { position: sticky; left: 198px; z-index: 23; width: 92px; min-width: 92px; max-width: 92px; }
 
-    /* Sticky kiri untuk Flat: Checkbox+Row# (74px) + Col A (116px) = 190px */
     .fl-st-chk { position: sticky; left: 0; z-index: 25; width: 74px; min-width: 74px; max-width: 74px; }
     .fl-st-a   { position: sticky; left: 74px; z-index: 24; width: 116px; min-width: 116px; max-width: 116px; }
+
+    .rw-st-chk { position: sticky; left: 0; z-index: 25; width: 74px; min-width: 74px; max-width: 74px; }
+    .rw-st-a   { position: sticky; left: 74px; z-index: 24; width: 140px; min-width: 140px; max-width: 140px; }
+
+    .ko-st-chk { position: sticky; left: 0; z-index: 25; width: 74px; min-width: 74px; max-width: 74px; }
+    .ko-st-a   { position: sticky; left: 74px; z-index: 24; width: 162px; min-width: 162px; max-width: 162px; }
+
+    /* Token Sel Matriks */
+    .cell-chk {
+      background-color: var(--bg-base);
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      border-right: 1px solid var(--border-main);
+    }
+    .cell-chk label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      width: 100%;
+    }
+    .cell-chk input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+    .row-selected { background-color: rgba(12, 74, 110, 0.28) !important; }
+    .row-data:hover { background-color: rgba(30, 41, 59, 0.45); }
+
+    .text-cyan    { color: var(--cyan); }
+    .text-emerald { color: var(--emerald); }
+    .text-amber   { color: var(--amber); }
+    .text-blue    { color: var(--blue-soft); }
+    .text-teal    { color: var(--teal-soft); }
+    .text-dim     { color: var(--text-dim); }
+    .font-bold    { font-weight: 700; }
+
+    .badge-master {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--emerald);
+      color: #020617;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Responsif Mobile */
+    @media (max-width: 640px) {
+      .input-card {
+        width: 100%;
+      }
+      .input-card input.num-input {
+        width: 120px;
+      }
+      .menu-tabs {
+        width: 100%;
+      }
+      .menu-tab-btn {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 6px 8px;
+        font-size: 11px;
+      }
+      .option-pills {
+        width: 100%;
+      }
+      .option-pill-btn {
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 11px;
+        padding: 6px 8px;
+      }
+      .grid-viewport {
+        max-height: calc(100vh - 230px);
+        min-height: 360px;
+      }
+    }
   </style>
 </head>
-<body class="bg-[#0b1120] text-slate-100 min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200 flex flex-col">
+<body>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Wadah Notifikasi -->
+  <div id="toast-container"></div>
 
-  <!-- ======================================================================= -->
-  <!-- TOP NAVIGATION MENU BAR                                                 -->
-  <!-- ======================================================================= -->
-  <nav class="sticky top-0 z-50 bg-[#080d19]/95 backdrop-blur-md border-b border-slate-800">
-    <div class="max-w-[1920px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand / Title -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 font-mono font-bold text-xs">
-          RS
-        </div>
-        <div>
-          <h1 class="text-sm font-bold text-white leading-tight tracking-tight">Generator Tarif Otomatis</h1>
-          <p id="nav-subtitle" class="text-[11px] font-mono text-slate-400">Sheet: STANDARD ASURANSI (36×1.674) &bull; Basis KELAS II:14</p>
-        </div>
+  <!-- ===================================================================== -->
+  <!-- BILAH NAVIGASI ATAS                                                   -->
+  <!-- ===================================================================== -->
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <div class="brand-box">
+        <div class="brand-title">Template Tarif</div>
+        <div id="nav-subtitle" class="brand-sub" aria-hidden="true"></div>
       </div>
 
-      <!-- Main Menu Switcher -->
-      <div class="inline-flex flex-wrap p-1 rounded-xl bg-[#0b1120] border border-slate-800 shadow-inner">
-        <button type="button" id="main-menu-operasi" onclick="switchMainMenu('OPERASI')"
-          class="px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-[#38bdf8] text-slate-950 shadow">
-          Template Operasi
-        </button>
-        <button type="button" id="main-menu-flat" onclick="switchMainMenu('FLAT')"
-          class="px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-400 hover:text-white">
+      <div class="menu-tabs">
+        <button type="button" id="main-menu-flat" onclick="switchMainMenu('FLAT')" class="menu-tab-btn active">
           Flat
         </button>
-        <button type="button" id="main-menu-rwirwj" onclick="switchMainMenu('RWIRWJ')"
-          class="px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-400 hover:text-white">
+        <button type="button" id="main-menu-operasi" onclick="switchMainMenu('OPERASI')" class="menu-tab-btn">
+          Template Operasi
+        </button>
+        <button type="button" id="main-menu-rwirwj" onclick="switchMainMenu('RWIRWJ')" class="menu-tab-btn">
           RWI | RWJ
         </button>
-        <button type="button" id="main-menu-konsul" onclick="switchMainMenu('KONSUL')"
-          class="px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-400 hover:text-white">
+        <button type="button" id="main-menu-konsul" onclick="switchMainMenu('KONSUL')" class="menu-tab-btn">
           Konsul
         </button>
       </div>
     </div>
   </nav>
 
-  <!-- ======================================================================= -->
-  <!-- VIEW 1: TEMPLATE OPERASI (SHEET: STANDARD ASURANSI)                     -->
-  <!-- ======================================================================= -->
-  <div id="view-operasi" class="flex-1 flex flex-col">
-    
-    <!-- Input Strip Template Operasi -->
-    <div class="bg-[#111827] border-b border-slate-800/90">
-      <div class="max-w-[1920px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <!-- 3-Tab Single Block Switcher -->
-        <div class="inline-flex p-1 rounded-xl bg-[#0b1120] border border-slate-800">
-          <button type="button" id="op-tab-0" onclick="selectOpBlock(0)"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#38bdf8] text-slate-950">
-            1. Blok UMUM
+  <!-- ===================================================================== -->
+  <!-- MENU 1 (DEFAULT AWAL): FLAT (1. FLAT RS & 2. FLAT DR)                -->
+  <!-- ===================================================================== -->
+  <div id="view-flat" class="flex-1 flex flex-col">
+    <div class="control-strip">
+      <div class="control-inner">
+        <div class="option-pills">
+          <button type="button" id="flat-tab-0" onclick="selectFlatOption(0)" class="option-pill-btn active">
+            1. FLAT RS
           </button>
-          <button type="button" id="op-tab-1" onclick="selectOpBlock(1)"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white">
-            2. Blok cathlab
-          </button>
-          <button type="button" id="op-tab-2" onclick="selectOpBlock(2)"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white">
-            3. Blok Endoskopi
+          <button type="button" id="flat-tab-1" onclick="selectFlatOption(1)" class="option-pill-btn">
+            2. FLAT DR
           </button>
         </div>
 
-        <!-- Master Inputs KELAS II:14 -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-[#38bdf8] rounded-xl px-3 py-1.5 transition">
-            <label for="op_input_pj" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              Dokter Operator:1 — TOTAL <span class="font-mono text-[#38bdf8]">(PJ)</span>
-            </label>
-            <input type="number" id="op_input_pj" step="1000" min="0" oninput="onOpInputChange('op', this.value)"
-              class="w-32 sm:w-36 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
+        <div class="control-group">
+          <div id="flat-card-rs" class="input-card focus-cyan">
+            <label for="flat_input_rs">FLAT RS — KELAS II:14 <span class="font-mono text-cyan">($CF3)</span></label>
+            <input type="text" inputmode="numeric" class="num-input" id="flat_input_rs" value="" placeholder="0" oninput="onFlatInputChange('rs', this)" />
           </div>
 
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-[#10b981] rounded-xl px-3 py-1.5 transition">
-            <label for="op_input_ql" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              Ruang Operasi:11 — KAMAR <span class="font-mono text-[#10b981]">(QL)</span>
-            </label>
-            <input type="number" id="op_input_ql" step="1000" min="0" oninput="onOpInputChange('km', this.value)"
-              class="w-32 sm:w-36 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Toolbar Template Operasi -->
-    <div class="bg-[#111827]/60 border-b border-slate-800/80">
-      <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="opJumpClassSelect" onchange="opJumpToClass(this.value)" title="Lompat ke Kelas"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-[#38bdf8] max-w-[225px] cursor-pointer">
-          </select>
-
-          <button type="button" onclick="opJumpToClass(11)"
-            class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold transition cursor-pointer">
-            KELAS II:14 (PE)
-          </button>
-
-          <span class="text-slate-800 hidden sm:inline">|</span>
-
-          <select id="opRowPresetSelect" onchange="applyOpRowPreset(this.value)" title="Pilih Baris Cepat"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-[#38bdf8] cursor-pointer">
-            <option value="NONE">Pilih Baris Cepat: Kosongkan (0 Baris)</option>
-            <option value="ALL">Semua 36 Baris (R1–R36)</option>
-            <option value="DATA_UMUM">Data UMUM (R5–R12)</option>
-            <option value="DATA_CATH">Data cathlab (R16–R23)</option>
-            <option value="DATA_ENDO">Data Endoskopi (R29–R36)</option>
-          </select>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60 transition">
-            <input type="checkbox" id="op-chk-include-ab" checked class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
-            <span>Sertakan Kolom A &amp; B</span>
-          </label>
-
-          <button type="button" onclick="resetOpApp()"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
-            Reset
-          </button>
-
-          <button type="button" onclick="copyOpSelectedRows()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#38bdf8] hover:bg-sky-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
-            </svg>
-            <span id="op-copy-label">Copy ke Excel (0 baris)</span>
-          </button>
-
-          <button type="button" onclick="exportOpXLSX()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-            </svg>
-            <span>Download .XLSX</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Matrix Viewport Template Operasi -->
-    <main class="flex-1 flex flex-col max-w-[1920px] w-full mx-auto px-4 py-3">
-      <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1.5 px-1">
-        <span id="op-viewport-indicator" class="text-slate-400">Menampilkan Kelas #1 (RAWAT JALAN:0) s.d. #4 (VIP DELUXE:3)</span>
-        <span>Ceklis baris di kolom paling kiri &bull; 36 Baris × 1.674 Kolom (A..BLH)</span>
-      </div>
-
-      <div id="opGridViewport" class="flex-1 overflow-x-auto overflow-y-auto max-h-[calc(100vh-175px)] min-h-[520px] bg-[#111827] border border-slate-800 rounded-xl relative select-text shadow-2xl">
-        <div id="opVirtualTrack" class="relative">
-          <table class="border-collapse text-xs whitespace-nowrap tabular-nums">
-            <tbody id="opMatrixTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- VIEW 2: FLAT (SHEET: flat — 9 BARIS x 309 KOLOM)                        -->
-  <!-- ======================================================================= -->
-  <div id="view-flat" class="hidden flex-1 flex-col">
-    
-    <!-- Input Strip Flat -->
-    <div class="bg-[#111827] border-b border-slate-800/90">
-      <div class="max-w-[1920px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Input 1: FLAT RS ($CF3) -->
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-[#38bdf8] rounded-xl px-3 py-1.5 transition">
-            <label for="flat_input_rs" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              FLAT RS — KELAS II:14 <span class="font-mono text-[#38bdf8]">($CF3)</span>
-            </label>
-            <input type="number" id="flat_input_rs" value="1000" step="500" min="0" oninput="onFlatInputChange('rs', this.value)"
-              class="w-28 sm:w-32 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
-          </div>
-
-          <!-- Input 2: FLAT DR ($CF7) -->
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-amber-400 rounded-xl px-3 py-1.5 transition">
-            <label for="flat_input_dr" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              FLAT DR — KELAS II:14 <span class="font-mono text-amber-400">($CF7)</span>
-            </label>
-            <input type="number" id="flat_input_dr" value="2000" step="500" min="0" oninput="onFlatInputChange('dr', this.value)"
-              class="w-28 sm:w-32 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
-          </div>
-
-          <!-- Input 3: Baris 9 Seragam Semua Kelas -->
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-[#10b981] rounded-xl px-3 py-1.5 transition">
-            <label for="flat_input_r9" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              Baris 9 — RS &amp; TOTAL Seragam <span class="font-mono text-[#10b981]">(R9)</span>
-            </label>
-            <input type="number" id="flat_input_r9" value="5000000" step="1000" min="0" oninput="onFlatInputChange('r9', this.value)"
-              class="w-32 sm:w-36 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
+          <div id="flat-card-dr" class="hidden input-card focus-amber">
+            <label for="flat_input_dr">FLAT DR — KELAS II:14 <span class="font-mono text-amber">($CF7)</span></label>
+            <input type="text" inputmode="numeric" class="num-input" id="flat_input_dr" value="" placeholder="0" oninput="onFlatInputChange('dr', this)" />
           </div>
         </div>
 
-        <div class="text-[11px] font-mono text-slate-400 hidden xl:block">
-          44 Kelas × 7 Komponen (DR, RS, JP, BAHP, OTHER, TOTAL, KSO)
-        </div>
-      </div>
-    </div>
-
-    <!-- Toolbar Flat -->
-    <div class="bg-[#111827]/60 border-b border-slate-800/80">
-      <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="flatJumpClassSelect" onchange="flatJumpToClass(this.value)" title="Lompat ke Kelas"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-[#38bdf8] max-w-[225px] cursor-pointer">
-          </select>
-
-          <button type="button" onclick="flatJumpToClass(11)"
-            class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold transition cursor-pointer">
-            KELAS II:14 (CA)
-          </button>
-
-          <span class="text-slate-800 hidden sm:inline">|</span>
-
-          <select id="flatRowPresetSelect" onchange="applyFlatRowPreset(this.value)" title="Pilih Baris Cepat"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-[#38bdf8] cursor-pointer">
-            <option value="NONE">Pilih Baris Cepat: Kosongkan (0 Baris)</option>
-            <option value="ALL">Semua 9 Baris (R1–R9)</option>
-            <option value="FLAT_RS">FLAT RS (R1–R3)</option>
-            <option value="FLAT_DR">FLAT DR (R5–R7)</option>
-            <option value="DATA_ONLY">Baris Data Saja (R3, R7, R9)</option>
-          </select>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60 transition">
-            <input type="checkbox" id="flat-chk-include-a" checked class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
+        <div class="control-group">
+          <label class="chk-label">
+            <input type="checkbox" id="flat-chk-include-a" />
             <span>Sertakan Kolom A</span>
           </label>
 
-          <button type="button" onclick="resetFlatApp()"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
-            Reset
-          </button>
+          <button type="button" onclick="resetFlatApp()" class="btn btn-dark">Reset</button>
 
-          <button type="button" onclick="copyFlatSelectedRows()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#38bdf8] hover:bg-sky-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          <button type="button" onclick="copyFlatSelectedRows()" class="btn btn-cyan">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
             </svg>
             <span id="flat-copy-label">Copy ke Excel (0 baris)</span>
           </button>
 
-          <button type="button" onclick="exportFlatXLSX()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <button type="button" onclick="exportFlatXLSX()" class="btn btn-emerald">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
             </svg>
             <span>Download .XLSX</span>
@@ -316,16 +520,10 @@
       </div>
     </div>
 
-    <!-- Matrix Viewport Flat -->
-    <main class="flex-1 flex flex-col max-w-[1920px] w-full mx-auto px-4 py-3">
-      <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1.5 px-1">
-        <span id="flat-viewport-indicator" class="text-slate-400">Menampilkan Kelas #1 (RAWAT JALAN:0) s.d. #6 (ICU:5)</span>
-        <span>Ceklis baris di kolom paling kiri &bull; 9 Baris × 309 Kolom (A..KW)</span>
-      </div>
-
-      <div id="flatGridViewport" class="flex-1 overflow-x-auto overflow-y-auto max-h-[calc(100vh-175px)] min-h-[420px] bg-[#111827] border border-slate-800 rounded-xl relative select-text shadow-2xl">
-        <div id="flatVirtualTrack" class="relative">
-          <table class="border-collapse text-xs whitespace-nowrap tabular-nums">
+    <main class="matrix-main">
+      <div id="flatGridViewport" class="grid-viewport">
+        <div id="flatVirtualTrack" style="position:relative;">
+          <table class="matrix-table">
             <tbody id="flatMatrixTbody"></tbody>
           </table>
         </div>
@@ -333,129 +531,53 @@
     </main>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- VIEW 3: RWI | RWJ (SHEET: RWI||RWJ — 12 BARIS x 309 KOLOM)              -->
-  <!-- ======================================================================= -->
-  <div id="view-rwirwj" class="hidden flex-1 flex-col">
-
-    <!-- Input Strip RWI | RWJ -->
-    <div class="bg-[#111827] border-b border-slate-800/90">
-      <div class="max-w-[1920px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Input 1: FULL RS ($CF3) -->
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-[#38bdf8] rounded-xl px-3 py-1.5 transition">
-            <label for="rwi_input_fullrs" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              Tarif Dasar FULL RS <span class="font-mono text-[#38bdf8]">($CF3)</span>
-            </label>
-            <input type="number" id="rwi_input_fullrs" value="121000" step="1000" min="0" oninput="onRwiMasterInputChange('fullRs', this.value)"
-              class="w-32 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
-          </div>
-
-          <!-- Input 2: SHARING ($CF7..$CF12) -->
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-[#10b981] rounded-xl px-3 py-1.5 transition">
-            <label for="rwi_input_sharing" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              Tarif Dasar SHARING <span class="font-mono text-[#10b981]">($CF7..$CF12)</span>
-            </label>
-            <input type="number" id="rwi_input_sharing" value="121000" step="1000" min="0" oninput="onRwiMasterInputChange('sharingAll', this.value)"
-              class="w-32 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
-          </div>
-
-          <!-- Collapsible Toggle for Individual R7..R12 Overrides -->
-          <button type="button" id="btn-toggle-rwi-detail" onclick="toggleRwiDetailPanel()"
-            class="px-3 py-1.5 rounded-xl bg-[#0b1120] hover:bg-slate-800/80 border border-slate-800 text-[11px] font-mono text-slate-300 transition cursor-pointer">
-            Atur R7–R12 Satuan ▾
+  <!-- ===================================================================== -->
+  <!-- MENU 2: TEMPLATE OPERASI (1. UMUM, 2. cathlab, 3. Endoskopi)          -->
+  <!-- ===================================================================== -->
+  <div id="view-operasi" class="hidden flex-1 flex flex-col">
+    <div class="control-strip">
+      <div class="control-inner">
+        <div class="option-pills">
+          <button type="button" id="op-tab-0" onclick="selectOpOption(0)" class="option-pill-btn active">
+            1. UMUM
+          </button>
+          <button type="button" id="op-tab-1" onclick="selectOpOption(1)" class="option-pill-btn">
+            2. cathlab
+          </button>
+          <button type="button" id="op-tab-2" onclick="selectOpOption(2)" class="option-pill-btn">
+            3. Endoskopi
           </button>
         </div>
 
-        <div class="text-[11px] font-mono text-slate-400 hidden xl:block">
-          Basis KELAS II:14 (Kolom CF) &bull; 44 Kelas × 7 Komponen (DR, RS, JP, BAHP, OTHER, TOTAL, KSO)
-        </div>
-      </div>
+        <div class="control-group">
+          <div class="input-card focus-cyan">
+            <label for="op_input_pj">Dokter Operator:1 — TOTAL <span class="font-mono text-cyan">(PJ)</span></label>
+            <input type="text" inputmode="numeric" class="num-input" id="op_input_pj" value="" placeholder="0" oninput="onOpInputChange('op', this)" />
+          </div>
 
-      <!-- Optional Collapsed Individual Overrides for R7..R12 -->
-      <div id="rwi-detail-panel" class="hidden max-w-[1920px] mx-auto px-4 pb-2.5 pt-1 border-t border-slate-800/60">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400">R7 Part time prib</span>
-            <input type="number" id="rwi_r7" value="121000" step="1000" min="0" oninput="onRwiRowOverrideChange(7, this.value)"
-              class="w-24 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400">R8 Part time asr</span>
-            <input type="number" id="rwi_r8" value="121000" step="1000" min="0" oninput="onRwiRowOverrideChange(8, this.value)"
-              class="w-24 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400">R9 Full time prib</span>
-            <input type="number" id="rwi_r9" value="121000" step="1000" min="0" oninput="onRwiRowOverrideChange(9, this.value)"
-              class="w-24 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400">R10 Full time asr</span>
-            <input type="number" id="rwi_r10" value="121000" step="1000" min="0" oninput="onRwiRowOverrideChange(10, this.value)"
-              class="w-24 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400">R11 Std new prib</span>
-            <input type="number" id="rwi_r11" value="121000" step="1000" min="0" oninput="onRwiRowOverrideChange(11, this.value)"
-              class="w-24 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400">R12 Std new asr</span>
-            <input type="number" id="rwi_r12" value="121000" step="1000" min="0" oninput="onRwiRowOverrideChange(12, this.value)"
-              class="w-24 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
+          <div class="input-card focus-emerald">
+            <label for="op_input_ql">Ruang Operasi:11 — KAMAR <span class="font-mono text-emerald">(QL)</span></label>
+            <input type="text" inputmode="numeric" class="num-input" id="op_input_ql" value="" placeholder="0" oninput="onOpInputChange('km', this)" />
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Toolbar RWI | RWJ -->
-    <div class="bg-[#111827]/60 border-b border-slate-800/80">
-      <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="rwiJumpClassSelect" onchange="rwiJumpToClass(this.value)" title="Lompat ke Kelas"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-[#38bdf8] max-w-[225px] cursor-pointer">
-          </select>
-
-          <button type="button" onclick="rwiJumpToClass(11)"
-            class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold transition cursor-pointer">
-            KELAS II:14 (CA)
-          </button>
-
-          <span class="text-slate-800 hidden sm:inline">|</span>
-
-          <select id="rwiRowPresetSelect" onchange="applyRwiRowPreset(this.value)" title="Pilih Baris Cepat"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-[#38bdf8] cursor-pointer">
-            <option value="NONE">Pilih Baris Cepat: Kosongkan (0 Baris)</option>
-            <option value="ALL">Semua 12 Baris (R1–R12)</option>
-            <option value="FULL_RS">FULL RS (R1–R3)</option>
-            <option value="SHARING_ALL">SHARING Lengkap (R5–R12)</option>
-            <option value="SHARING_DATA">Data SHARING Saja (R7–R12)</option>
-          </select>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60 transition">
-            <input type="checkbox" id="rwi-chk-include-a" checked class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
-            <span>Sertakan Kolom A</span>
+        <div class="control-group">
+          <label class="chk-label">
+            <input type="checkbox" id="op-chk-include-ab" />
+            <span>Sertakan Kolom A &amp; B</span>
           </label>
 
-          <button type="button" onclick="resetRwiApp()"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
-            Reset
-          </button>
+          <button type="button" onclick="resetOpApp()" class="btn btn-dark">Reset</button>
 
-          <button type="button" onclick="copyRwiSelectedRows()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#38bdf8] hover:bg-sky-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          <button type="button" onclick="copyOpSelectedRows()" class="btn btn-cyan">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
             </svg>
-            <span id="rwi-copy-label">Copy ke Excel (0 baris)</span>
+            <span id="op-copy-label">Copy ke Excel (0 baris)</span>
           </button>
 
-          <button type="button" onclick="exportRwiXLSX()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <button type="button" onclick="exportOpXLSX()" class="btn btn-emerald">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
             </svg>
             <span>Download .XLSX</span>
@@ -464,16 +586,73 @@
       </div>
     </div>
 
-    <!-- Matrix Viewport RWI | RWJ -->
-    <main class="flex-1 flex flex-col max-w-[1920px] w-full mx-auto px-4 py-3">
-      <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1.5 px-1">
-        <span id="rwi-viewport-indicator" class="text-slate-400">Menampilkan Kelas #1 (RAWAT JALAN:0) s.d. #6 (ICU:5)</span>
-        <span>Ceklis baris di kolom paling kiri &bull; 12 Baris × 309 Kolom (A..KW)</span>
+    <main class="matrix-main">
+      <div id="opGridViewport" class="grid-viewport">
+        <div id="opVirtualTrack" style="position:relative;">
+          <table class="matrix-table">
+            <tbody id="opMatrixTbody"></tbody>
+          </table>
+        </div>
       </div>
+    </main>
+  </div>
 
-      <div id="rwiGridViewport" class="flex-1 overflow-x-auto overflow-y-auto max-h-[calc(100vh-175px)] min-h-[460px] bg-[#111827] border border-slate-800 rounded-xl relative select-text shadow-2xl">
-        <div id="rwiVirtualTrack" class="relative">
-          <table class="border-collapse text-xs whitespace-nowrap tabular-nums">
+  <!-- ===================================================================== -->
+  <!-- MENU 3: RWI | RWJ (1. FULL RS & 2. SHARING)                           -->
+  <!-- ===================================================================== -->
+  <div id="view-rwirwj" class="hidden flex-1 flex flex-col">
+    <div class="control-strip">
+      <div class="control-inner">
+        <div class="option-pills">
+          <button type="button" id="rwi-tab-0" onclick="selectRwiOption(0)" class="option-pill-btn active">
+            1. FULL RS
+          </button>
+          <button type="button" id="rwi-tab-1" onclick="selectRwiOption(1)" class="option-pill-btn">
+            2. SHARING
+          </button>
+        </div>
+
+        <div class="control-group">
+          <div id="rwi-card-fullrs" class="input-card focus-cyan">
+            <label for="rwi_input_fullrs">Tarif Dasar FULL RS <span class="font-mono text-cyan">($CF3)</span></label>
+            <input type="text" inputmode="numeric" class="num-input" id="rwi_input_fullrs" value="" placeholder="0" oninput="onRwiMasterInputChange('fullRs', this)" />
+          </div>
+
+          <div id="rwi-card-sharing" class="hidden input-card focus-emerald">
+            <label for="rwi_input_sharing">Tarif Dasar SHARING <span class="font-mono text-emerald">($CF7..$CF12)</span></label>
+            <input type="text" inputmode="numeric" class="num-input" id="rwi_input_sharing" value="" placeholder="0" oninput="onRwiMasterInputChange('sharingAll', this)" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="chk-label">
+            <input type="checkbox" id="rwi-chk-include-a" />
+            <span>Sertakan Kolom A</span>
+          </label>
+
+          <button type="button" onclick="resetRwiApp()" class="btn btn-dark">Reset</button>
+
+          <button type="button" onclick="copyRwiSelectedRows()" class="btn btn-cyan">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <span id="rwi-copy-label">Copy ke Excel (0 baris)</span>
+          </button>
+
+          <button type="button" onclick="exportRwiXLSX()" class="btn btn-emerald">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <span>Download .XLSX</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <main class="matrix-main">
+      <div id="rwiGridViewport" class="grid-viewport">
+        <div id="rwiVirtualTrack" style="position:relative;">
+          <table class="matrix-table">
             <tbody id="rwiMatrixTbody"></tbody>
           </table>
         </div>
@@ -481,124 +660,48 @@
     </main>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- VIEW 4: KONSUL (SHEET: KONSUL — 30 BARIS x 309 KOLOM)                   -->
-  <!-- ======================================================================= -->
-  <div id="view-konsul" class="hidden flex-1 flex-col">
-
-    <!-- Input Strip Konsul -->
-    <div class="bg-[#111827] border-b border-slate-800/90">
-      <div class="max-w-[1920px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Main Input: Tarif Dasar KONSUL ($CF7..$CF30) -->
-          <div class="flex items-center gap-2 bg-[#0b1120] border border-slate-800 focus-within:border-[#38bdf8] rounded-xl px-3 py-1.5 transition">
-            <label for="konsul_input_all" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-              Tarif Dasar KONSUL — KELAS II:14 <span class="font-mono text-[#38bdf8]">($CF)</span>
-            </label>
-            <input type="number" id="konsul_input_all" value="16500000" step="1000" min="0" oninput="onKonsulMasterInputChange(this.value)"
-              class="w-36 bg-transparent text-right font-mono tabular-nums text-sm font-bold text-white focus:outline-none" />
-          </div>
-
-          <!-- Collapsible Toggle for Individual R7..R30 Overrides -->
-          <button type="button" id="btn-toggle-konsul-detail" onclick="toggleKonsulDetailPanel()"
-            class="px-3 py-1.5 rounded-xl bg-[#0b1120] hover:bg-slate-800/80 border border-slate-800 text-[11px] font-mono text-slate-300 transition cursor-pointer">
-            Atur R7–R30 Satuan ▾
+  <!-- ===================================================================== -->
+  <!-- MENU 4: KONSUL (1. STANDARD, 2. FULLTIME, 3. STANDARD NEW)          -->
+  <!-- ===================================================================== -->
+  <div id="view-konsul" class="hidden flex-1 flex flex-col">
+    <div class="control-strip">
+      <div class="control-inner">
+        <div class="option-pills">
+          <button type="button" id="konsul-tab-0" onclick="selectKonsulOption(0)" class="option-pill-btn active">
+            1. STANDARD
+          </button>
+          <button type="button" id="konsul-tab-1" onclick="selectKonsulOption(1)" class="option-pill-btn">
+            2. FULLTIME
+          </button>
+          <button type="button" id="konsul-tab-2" onclick="selectKonsulOption(2)" class="option-pill-btn">
+            3. STANDARD NEW
           </button>
         </div>
 
-        <div class="text-[11px] font-mono text-slate-400 hidden xl:block">
-          Basis KELAS II:14 (Kolom CF) &bull; 30 Baris × 309 Kolom (44 Kelas × 7 Komponen)
-        </div>
-      </div>
-
-      <!-- Optional Collapsed Individual Overrides for R7, R12, R17, R22, R27, R30 -->
-      <div id="konsul-detail-panel" class="hidden max-w-[1920px] mx-auto px-4 pb-2.5 pt-1 border-t border-slate-800/60">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400 truncate" title="R7 STANDAR STANDARD ($CF7)">R7 STD STANDARD</span>
-            <input type="number" id="konsul_r7" value="16500000" step="1000" min="0" oninput="onKonsulRowOverrideChange(0, this.value)"
-              class="w-28 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400 truncate" title="R12 ASURANSI STANDARD ($CF12)">R12 ASR STANDARD</span>
-            <input type="number" id="konsul_r12" value="16500000" step="1000" min="0" oninput="onKonsulRowOverrideChange(1, this.value)"
-              class="w-28 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400 truncate" title="R17 STANDAR FULLTIME ($CF17)">R17 STD FULLTIME</span>
-            <input type="number" id="konsul_r17" value="16500000" step="1000" min="0" oninput="onKonsulRowOverrideChange(2, this.value)"
-              class="w-28 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400 truncate" title="R22 ASURANSI FULLTIME ($CF22)">R22 ASR FULLTIME</span>
-            <input type="number" id="konsul_r22" value="16500000" step="1000" min="0" oninput="onKonsulRowOverrideChange(3, this.value)"
-              class="w-28 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400 truncate" title="R27 STANDARD NEW ($CF27)">R27 STANDARD NEW</span>
-            <input type="number" id="konsul_r27" value="16500000" step="1000" min="0" oninput="onKonsulRowOverrideChange(4, this.value)"
-              class="w-28 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
-          </div>
-          <div class="flex items-center justify-between gap-1.5 bg-[#0b1120] border border-slate-800 rounded-lg px-2.5 py-1">
-            <span class="text-[10px] font-mono text-slate-400 truncate" title="R30 STD NEW ASURANSI ($CF30)">R30 STD NEW ASR</span>
-            <input type="number" id="konsul_r30" value="16500000" step="1000" min="0" oninput="onKonsulRowOverrideChange(5, this.value)"
-              class="w-28 bg-transparent text-right font-mono tabular-nums text-xs font-bold text-white focus:outline-none" />
+        <div class="control-group">
+          <div class="input-card focus-cyan">
+            <label id="konsul-master-label" for="konsul_input_block">Tarif STANDARD <span class="font-mono text-cyan">($CF7 &amp; $CF12)</span></label>
+            <input type="text" inputmode="numeric" class="num-input" id="konsul_input_block" value="" placeholder="0" oninput="onKonsulMasterChange(this)" />
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Toolbar Konsul -->
-    <div class="bg-[#111827]/60 border-b border-slate-800/80">
-      <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="konsulJumpClassSelect" onchange="konsulJumpToClass(this.value)" title="Lompat ke Kelas"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-[#38bdf8] max-w-[225px] cursor-pointer">
-          </select>
-
-          <button type="button" onclick="konsulJumpToClass(11)"
-            class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold transition cursor-pointer">
-            KELAS II:14 (CA)
-          </button>
-
-          <span class="text-slate-800 hidden sm:inline">|</span>
-
-          <select id="konsulRowPresetSelect" onchange="applyKonsulRowPreset(this.value)" title="Pilih Baris Cepat"
-            class="px-3 py-1.5 bg-[#111827] border border-slate-700/90 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-[#38bdf8] cursor-pointer">
-            <option value="NONE">Kosongkan Pilihan (0 Baris)</option>
-            <option value="ALL">Semua 30 Baris</option>
-            <option value="DATA_ONLY">6 Baris Data Saja (R7, R12, R17, R22, R27, R30)</option>
-            <option value="BLK_STD_STD">Blok STANDAR STANDARD (R5–R7)</option>
-            <option value="BLK_ASR_STD">Blok ASURANSI STANDARD (R10–R12)</option>
-            <option value="BLK_STD_FT">Blok STANDAR FULLTIME (R15–R17)</option>
-            <option value="BLK_ASR_FT">Blok ASURANSI FULLTIME (R20–R22)</option>
-            <option value="BLK_STD_NEW">Blok STANDARD NEW (R25–R27)</option>
-            <option value="ROW_R30">Baris STD NEW ASURANSI (R30)</option>
-          </select>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60 transition">
-            <input type="checkbox" id="konsul-chk-include-a" checked class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
+        <div class="control-group">
+          <label class="chk-label">
+            <input type="checkbox" id="konsul-chk-include-a" />
             <span>Sertakan Kolom A (Label) saat Copy</span>
           </label>
 
-          <button type="button" onclick="resetKonsulApp()"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
-            Reset
-          </button>
+          <button type="button" onclick="resetKonsulApp()" class="btn btn-dark">Reset</button>
 
-          <button type="button" onclick="copyKonsulSelectedRows()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#38bdf8] hover:bg-sky-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          <button type="button" onclick="copyKonsulSelectedRows()" class="btn btn-cyan">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
             </svg>
             <span id="konsul-copy-label">Copy ke Excel (0 baris)</span>
           </button>
 
-          <button type="button" onclick="exportKonsulXLSX()"
-            class="px-3.5 py-1.5 rounded-lg bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <button type="button" onclick="exportKonsulXLSX()" class="btn btn-emerald">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
             </svg>
             <span>Download .XLSX</span>
@@ -607,26 +710,21 @@
       </div>
     </div>
 
-    <!-- Matrix Viewport Konsul -->
-    <main class="flex-1 flex flex-col max-w-[1920px] w-full mx-auto px-4 py-3">
-      <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1.5 px-1">
-        <span id="konsul-viewport-indicator" class="text-slate-400">Menampilkan Kelas #1 (RAWAT JALAN:0) s.d. #6 (ICU:5)</span>
-        <span>Ceklis baris di kolom paling kiri &bull; 30 Baris × 309 Kolom (A..KW)</span>
-      </div>
-
-      <div id="konsulGridViewport" class="flex-1 overflow-x-auto overflow-y-auto max-h-[calc(100vh-175px)] min-h-[480px] bg-[#111827] border border-slate-800 rounded-xl relative select-text shadow-2xl">
-        <div id="konsulVirtualTrack" class="relative">
-          <table class="border-collapse text-xs whitespace-nowrap tabular-nums">
+    <main class="matrix-main">
+      <div id="konsulGridViewport" class="grid-viewport">
+        <div id="konsulVirtualTrack" style="position:relative;">
+          <table class="matrix-table">
             <tbody id="konsulMatrixTbody"></tbody>
           </table>
         </div>
       </div>
     </main>
   </div>
+
   <script>
-    // =========================================================================
-    // 1. MASTER 44 KELAS PERAWATAN EKSAK (DIGUNAKAN KEDUA MENU)
-    // =========================================================================
+    // =====================================================================
+    // 1. DATA MASTER 44 KELAS PERAWATAN
+    // =====================================================================
     const CLASSES = [
       { idx: 0,  headerTop: "RAWAT JALAN:0",                       headerMid: "RAWAT JALAN:0",                       multOp: [1.0, 1.0, 1.0], multKm: [1.0, 1.0, 1.0] },
       { idx: 1,  headerTop: "SUITE:1",                             headerMid: "SUITE:1",                             multOp: [2.0, 1.5, 2.0], multKm: [1.6, 1.6, 1.6] },
@@ -674,10 +772,57 @@
       { idx: 43, headerTop: "LABOR:151",                           headerMid: "LABOR:151",                           multOp: [1.2, 1.2, 1.2], multKm: [1.2, 1.2, 1.2] }
     ];
 
-    // =========================================================================
-    // 2. SHARED HELPERS (COLUMN LETTERS, CEILING 1000, FORMAT, TOAST, CLIPBOARD)
-    // =========================================================================
-    let activeMainMenu = "OPERASI"; // 'OPERASI' | 'FLAT'
+    // =====================================================================
+    // 2. FUNGSI BANTU GLOBAL & FORMATTER INPUT RIBUAN
+    // =====================================================================
+    let activeMainMenu = "FLAT";
+
+    /**
+     * Memformat nilai input angka dengan pemisah ribuan titik (id-ID) secara aman
+     * sambil menjaga posisi kursor dan mengembalikan angka murni untuk kalkulasi.
+     */
+    function handleNumericInput(el) {
+      if (!el) return 0;
+      const rawBefore = el.value || "";
+      const selStart = typeof el.selectionStart === "number" ? el.selectionStart : rawBefore.length;
+      const digitsLeftOfCursor = rawBefore.slice(0, selStart).replace(/\D/g, "").length;
+
+      const cleanDigits = rawBefore.replace(/\D/g, "");
+      if (!cleanDigits) {
+        el.value = "";
+        return 0;
+      }
+
+      const normalizedDigits = cleanDigits.replace(/^0+(?=\d)/, "");
+      const numVal = parseInt(normalizedDigits, 10) || 0;
+      const formatted = numVal === 0 ? "" : new Intl.NumberFormat("id-ID").format(numVal);
+
+      el.value = formatted;
+
+      if (document.activeElement === el && formatted.length > 0 && typeof el.setSelectionRange === "function") {
+        let newCursorPos = 0;
+        let seenDigits = 0;
+        while (newCursorPos < formatted.length && seenDigits < digitsLeftOfCursor) {
+          if (/\d/.test(formatted[newCursorPos])) {
+            seenDigits++;
+          }
+          newCursorPos++;
+        }
+        el.setSelectionRange(newCursorPos, newCursorPos);
+      }
+
+      return numVal;
+    }
+
+    function setFormattedInputValue(elId, numVal) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!numVal || numVal <= 0) {
+        el.value = "";
+      } else {
+        el.value = new Intl.NumberFormat("id-ID").format(Math.round(numVal));
+      }
+    }
 
     function colIndexToLetter(idx) {
       let n = idx + 1;
@@ -699,17 +844,18 @@
       return new Intl.NumberFormat("id-ID").format(Math.round(num));
     }
 
-    function showToast(msg, bgClass = "bg-[#10b981] text-slate-950") {
+    function showToast(msg, variant = "toast-emerald") {
       const container = document.getElementById("toast-container");
+      if (!container) return;
       const el = document.createElement("div");
-      el.className = `pointer-events-auto px-4 py-2 rounded-xl font-semibold text-xs shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
+      el.className = `toast-item ${variant}`;
       el.textContent = msg;
       container.appendChild(el);
-      requestAnimationFrame(() => el.classList.remove("translate-y-2", "opacity-0"));
+      requestAnimationFrame(() => el.classList.add("show"));
       setTimeout(() => {
-        el.classList.add("translate-y-2", "opacity-0");
-        setTimeout(() => el.remove(), 300);
-      }, 2500);
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 240);
+      }, 2400);
     }
 
     function copyTextToClipboard(text, successMsg) {
@@ -721,61 +867,382 @@
       ta.select();
       try {
         document.execCommand("copy");
-        showToast(successMsg);
+        showToast(successMsg, "toast-emerald");
       } catch (err) {
-        showToast("Gagal menyalin ke clipboard.", "bg-rose-500 text-white");
+        showToast("Gagal menyalin ke clipboard.", "toast-rose");
       } finally {
         document.body.removeChild(ta);
       }
     }
 
+    /**
+     * Mengganti tab menu aktif dan mengosongkan tbody tab yang tidak aktif
+     * agar tidak ada baris yang menumpuk di luar konteks tab terpilih.
+     */
     function switchMainMenu(menu) {
       activeMainMenu = menu;
-      const btnOp = document.getElementById("main-menu-operasi");
-      const btnFl = document.getElementById("main-menu-flat");
-      const btnRw = document.getElementById("main-menu-rwirwj");
-      const btnKo = document.getElementById("main-menu-konsul");
-      const viewOp = document.getElementById("view-operasi");
-      const viewFl = document.getElementById("view-flat");
-      const viewRw = document.getElementById("view-rwirwj");
-      const viewKo = document.getElementById("view-konsul");
-      const subtitle = document.getElementById("nav-subtitle");
+      const menuKeys = ["FLAT", "OPERASI", "RWIRWJ", "KONSUL"];
+      const viewIds = {
+        FLAT: "view-flat",
+        OPERASI: "view-operasi",
+        RWIRWJ: "view-rwirwj",
+        KONSUL: "view-konsul"
+      };
+      const tbodyIds = {
+        FLAT: "flatMatrixTbody",
+        OPERASI: "opMatrixTbody",
+        RWIRWJ: "rwiMatrixTbody",
+        KONSUL: "konsulMatrixTbody"
+      };
 
-      const activeBtnCls = "px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-[#38bdf8] text-slate-950 shadow";
-      const inactiveBtnCls = "px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-400 hover:text-white";
+      menuKeys.forEach(k => {
+        const btn = document.getElementById(`main-menu-${k.toLowerCase()}`);
+        const view = document.getElementById(viewIds[k]);
+        const tbody = document.getElementById(tbodyIds[k]);
 
-      btnOp.className = menu === "OPERASI" ? activeBtnCls : inactiveBtnCls;
-      btnFl.className = menu === "FLAT" ? activeBtnCls : inactiveBtnCls;
-      btnRw.className = menu === "RWIRWJ" ? activeBtnCls : inactiveBtnCls;
-      btnKo.className = menu === "KONSUL" ? activeBtnCls : inactiveBtnCls;
+        if (k === menu) {
+          if (btn) btn.classList.add("active");
+          if (view) {
+            view.classList.remove("hidden");
+            view.classList.add("flex");
+          }
+        } else {
+          if (btn) btn.classList.remove("active");
+          if (view) {
+            view.classList.add("hidden");
+            view.classList.remove("flex");
+          }
+          if (tbody) tbody.innerHTML = "";
+        }
+      });
 
-      viewOp.classList.toggle("hidden", menu !== "OPERASI");
-      viewOp.classList.toggle("flex", menu === "OPERASI");
-      viewFl.classList.toggle("hidden", menu !== "FLAT");
-      viewFl.classList.toggle("flex", menu === "FLAT");
-      viewRw.classList.toggle("hidden", menu !== "RWIRWJ");
-      viewRw.classList.toggle("flex", menu === "RWIRWJ");
-      viewKo.classList.toggle("hidden", menu !== "KONSUL");
-      viewKo.classList.toggle("flex", menu === "KONSUL");
-
-      if (menu === "OPERASI") {
-        subtitle.textContent = "Sheet: STANDARD ASURANSI (36×1.674) • Basis KELAS II:14 (PE)";
+      if (menu === "FLAT") {
+        scheduleFlatRender(true);
+      } else if (menu === "OPERASI") {
         renderOpViewport(true);
-      } else if (menu === "FLAT") {
-        subtitle.textContent = "Sheet: flat (9×309) • Basis KELAS II:14 (CA..CF)";
-        renderFlatViewport(true);
       } else if (menu === "RWIRWJ") {
-        subtitle.textContent = "Sheet: RWI||RWJ (12×309) • Basis KELAS II:14 (CF3 & CF7..CF12)";
         renderRwiViewport(true);
-      } else {
-        subtitle.textContent = "Sheet: KONSUL (30×309) • Basis KELAS II:14 (CF7..CF30)";
+      } else if (menu === "KONSUL") {
         renderKonsulViewport(true);
       }
     }
 
-    // =========================================================================
-    // 3. MENU 1 LOGIC: TEMPLATE OPERASI (SHEET 'STANDARD ASURANSI')
-    // =========================================================================
+    // =====================================================================
+    // 3. MENU 1: FLAT (1. FLAT RS & 2. FLAT DR)
+    // =====================================================================
+    const FLAT_SUB_COLS = ["DR", "RS", "JP", "BAHP", "OTHER", "TOTAL", "KSO"];
+    const FLAT_ROWS = [
+      { rowNum: 1, type: "class_header", optionIdx: 0 },
+      { rowNum: 2, type: "sub_header",   optionIdx: 0, colA: "FLAT RS" },
+      { rowNum: 3, type: "data_rs",      optionIdx: 0, colA: "" },
+      { rowNum: 5, type: "class_header", optionIdx: 1 },
+      { rowNum: 6, type: "sub_header",   optionIdx: 1, colA: "FLAT DR" },
+      { rowNum: 7, type: "data_dr",      optionIdx: 1, colA: "" }
+    ];
+
+    const FLAT_EXPORT_ROWS = [
+      { rowNum: 1, type: "class_header", optionIdx: 0 },
+      { rowNum: 2, type: "sub_header",   optionIdx: 0, colA: "FLAT RS" },
+      { rowNum: 3, type: "data_rs",      optionIdx: 0, colA: "" },
+      { rowNum: 4, type: "blank",        optionIdx: -1 },
+      { rowNum: 5, type: "class_header", optionIdx: 1 },
+      { rowNum: 6, type: "sub_header",   optionIdx: 1, colA: "FLAT DR" },
+      { rowNum: 7, type: "data_dr",      optionIdx: 1, colA: "" },
+      { rowNum: 8, type: "blank",        optionIdx: -1 },
+      { rowNum: 9, type: "data_r9",      optionIdx: -1, colA: "" }
+    ];
+
+    const FLAT_DEFAULTS = { rs: 0, dr: 0, r9: 0 };
+    let flatActiveOption = 0;
+    let flatValues = { ...FLAT_DEFAULTS };
+    let flatSelectedRows = new Set();
+
+    const FLAT_STICKY_PX = 190;
+    const FLAT_SUBCOL_PX = 76;
+    const FLAT_CLASS_PX = 7 * FLAT_SUBCOL_PX;
+    let flatWinStart = -1;
+    let flatWinEnd = -1;
+    let flatRenderRafId = null;
+
+    function scheduleFlatRender(force = false) {
+      if (flatRenderRafId !== null) {
+        cancelAnimationFrame(flatRenderRafId);
+      }
+      flatRenderRafId = requestAnimationFrame(() => {
+        flatRenderRafId = null;
+        renderFlatViewport(force);
+      });
+    }
+
+    function selectFlatOption(idx) {
+      flatActiveOption = idx === 1 ? 1 : 0;
+      [0, 1].forEach(i => {
+        const btn = document.getElementById(`flat-tab-${i}`);
+        if (!btn) return;
+        if (i === flatActiveOption) btn.classList.add("active");
+        else btn.classList.remove("active");
+      });
+
+      const cardRs = document.getElementById("flat-card-rs");
+      const cardDr = document.getElementById("flat-card-dr");
+      if (flatActiveOption === 0) {
+        if (cardRs) cardRs.classList.remove("hidden");
+        if (cardDr) cardDr.classList.add("hidden");
+      } else {
+        if (cardRs) cardRs.classList.add("hidden");
+        if (cardDr) cardDr.classList.remove("hidden");
+      }
+
+      if (activeMainMenu === "FLAT") {
+        scheduleFlatRender(true);
+      }
+    }
+
+    function onFlatInputChange(field, inputEl) {
+      flatValues[field] = handleNumericInput(inputEl);
+      scheduleFlatRender(true);
+    }
+
+    function resetFlatApp() {
+      flatValues = { ...FLAT_DEFAULTS };
+      flatSelectedRows.clear();
+      setFormattedInputValue("flat_input_rs", 0);
+      setFormattedInputValue("flat_input_dr", 0);
+      updateFlatCounter();
+      scheduleFlatRender(true);
+      showToast("Data Flat dikosongkan.", "toast-cyan");
+    }
+
+    function toggleFlatRow(rowNum, checked) {
+      if (checked) flatSelectedRows.add(rowNum);
+      else flatSelectedRows.delete(rowNum);
+      updateFlatCounter();
+      scheduleFlatRender(true);
+    }
+
+    function updateFlatCounter() {
+      const lbl = document.getElementById("flat-copy-label");
+      if (lbl) lbl.textContent = `Copy ke Excel (${flatSelectedRows.size} baris)`;
+    }
+
+    function getFlatRow7Values(rowType) {
+      if (rowType === "data_rs") return [0, flatValues.rs, 0, 0, 0, flatValues.rs, 0];
+      if (rowType === "data_dr") return [flatValues.dr, 0, 0, 0, 0, flatValues.dr, 0];
+      if (rowType === "data_r9") return [0, flatValues.r9, 0, 0, 0, flatValues.r9, 0];
+      return [0, 0, 0, 0, 0, 0, 0];
+    }
+
+    function renderFlatViewport(force = false) {
+      const tbody = document.getElementById("flatMatrixTbody");
+      if (!tbody) return;
+
+      if (activeMainMenu !== "FLAT") {
+        tbody.innerHTML = "";
+        return;
+      }
+
+      const viewport = document.getElementById("flatGridViewport");
+      const track = document.getElementById("flatVirtualTrack");
+      if (!viewport || !track) return;
+
+      track.style.width = `${FLAT_STICKY_PX + CLASSES.length * FLAT_CLASS_PX}px`;
+
+      const viewWidth = viewport.clientWidth;
+      if (!viewWidth || viewWidth <= 0) {
+        scheduleFlatRender(true);
+        return;
+      }
+
+      const scrollLeft = Math.max(0, viewport.scrollLeft || 0);
+      const rawStart = Math.floor(Math.max(0, scrollLeft - FLAT_STICKY_PX) / FLAT_CLASS_PX);
+      const rawEnd = Math.min(CLASSES.length - 1, Math.ceil((scrollLeft + viewWidth) / FLAT_CLASS_PX));
+      const winStart = Math.max(0, rawStart - 2);
+      const winEnd = Math.min(CLASSES.length - 1, rawEnd + 2);
+
+      if (!force && winStart === flatWinStart && winEnd === flatWinEnd) return;
+      flatWinStart = winStart;
+      flatWinEnd = winEnd;
+
+      const leftPx = winStart * FLAT_CLASS_PX;
+      const rightPx = Math.max(0, (CLASSES.length - 1 - winEnd) * FLAT_CLASS_PX);
+      const visClasses = CLASSES.slice(winStart, winEnd + 1);
+
+      const leftTD = leftPx > 0 ? `<td style="width:${leftPx}px;min-width:${leftPx}px;"></td>` : "";
+      const rightTD = rightPx > 0 ? `<td style="width:${rightPx}px;min-width:${rightPx}px;"></td>` : "";
+
+      const subHeaderHTML = visClasses.map(() =>
+        FLAT_SUB_COLS.map((cName, cIdx) => {
+          let color = "color:#64748b;";
+          if (cIdx === 0) color = "color:#fbbf24;font-weight:600;";
+          else if (cIdx === 1) color = "color:#38bdf8;font-weight:600;";
+          else if (cIdx === 5) color = "color:#10b981;font-weight:700;";
+          return `<td style="width:${FLAT_SUBCOL_PX}px;min-width:${FLAT_SUBCOL_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);font-size:11px;background:#0b1120;border-left:1px solid #1e293b;border-right:1px solid #1e293b;${color}">${cName}</td>`;
+        }).join("")
+      ).join("");
+
+      const visibleFlatRows = FLAT_ROWS.filter(r => r.optionIdx === flatActiveOption);
+
+      tbody.innerHTML = visibleFlatRows.map(r => {
+        const isChecked = flatSelectedRows.has(r.rowNum);
+        const rowHl = isChecked ? "row-selected" : "";
+        const stickyChk = `
+          <td class="fl-st-chk cell-chk">
+            <label>
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleFlatRow(${r.rowNum}, this.checked)" />
+              <span class="${isChecked ? "text-cyan font-bold" : "text-dim"}">R${r.rowNum}</span>
+            </label>
+          </td>
+        `;
+
+        if (r.type === "class_header") {
+          const clsCells = visClasses.map(cls => {
+            const startLet = colIndexToLetter(1 + cls.idx * 7);
+            const mStyle = cls.isMaster
+              ? "background:rgba(6,78,59,0.75);color:#6ee7b7;border-color:rgba(16,185,129,0.5);"
+              : "background:#111827;color:#38bdf8;border-color:#1e293b;";
+            return `
+              <td colspan="7" style="width:${FLAT_CLASS_PX}px;min-width:${FLAT_CLASS_PX}px;padding:8px 12px;text-align:left;font-family:var(--font-mono);font-size:12px;font-weight:700;border-left:1px solid;border-right:1px solid;${mStyle}">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span>${cls.headerTop}</span>
+                  <span style="font-size:10px;opacity:0.65;font-weight:400;">(${startLet})</span>
+                  ${cls.isMaster ? '<span class="badge-master">MASTER (CF)</span>' : ''}
+                </span>
+              </td>`;
+          }).join("");
+
+          return `
+            <tr style="background:#0b1120;border-top:1px solid #334155;border-bottom:1px solid #1e293b;" class="${rowHl}">
+              ${stickyChk}
+              <td class="fl-st-a" style="background:#0b1120;padding:8px 10px;border-right:1px solid #1e293b;"></td>
+              ${leftTD}${clsCells}${rightTD}
+            </tr>`;
+        }
+
+        if (r.type === "sub_header") {
+          const badgeCol = r.colA === "FLAT RS" ? "color:#38bdf8;" : "color:#fbbf24;";
+          return `
+            <tr style="background:#0b1120;border-bottom:1px solid #334155;" class="${rowHl}">
+              ${stickyChk}
+              <td class="fl-st-a" style="background:#111827;padding:6px 10px;font-family:var(--font-mono);font-weight:700;font-size:12px;border-right:1px solid #1e293b;${badgeCol}">${r.colA}</td>
+              ${leftTD}${subHeaderHTML}${rightTD}
+            </tr>`;
+        }
+
+        const vals7 = getFlatRow7Values(r.type);
+        const dataCells = visClasses.map(cls => {
+          const mBg = cls.isMaster ? "background:rgba(6,78,59,0.16);" : "";
+          return vals7.map((v, sIdx) => {
+            const bLeft = sIdx === 0 ? "border-left:1px solid #334155;" : "border-left:1px solid rgba(30,41,59,0.55);";
+            let style = `color:#475569;${mBg}`;
+            if (v > 0) {
+              if (sIdx === 0) style = "color:#fbbf24;font-weight:700;background:rgba(251,191,36,0.1);";
+              else if (sIdx === 1) style = "color:#38bdf8;font-weight:700;background:rgba(56,189,248,0.1);";
+              else if (sIdx === 5) style = "color:#10b981;font-weight:700;background:rgba(16,185,129,0.1);";
+            }
+            return `<td style="width:${FLAT_SUBCOL_PX}px;min-width:${FLAT_SUBCOL_PX}px;padding:7px 8px;text-align:right;font-family:var(--font-mono);border-right:1px solid rgba(30,41,59,0.55);${bLeft}${style}">${fmt(v)}</td>`;
+          }).join("");
+        }).join("");
+
+        return `
+          <tr class="row-data ${rowHl}" style="border-bottom:1px solid rgba(30,41,59,0.65);">
+            ${stickyChk}
+            <td class="fl-st-a" style="background:#111827;padding:7px 10px;font-family:var(--font-mono);font-size:11px;color:#64748b;border-right:1px solid #1e293b;"></td>
+            ${leftTD}${dataCells}${rightTD}
+          </tr>`;
+      }).join("");
+    }
+
+    function buildFlatTSVLine(r, includeA) {
+      const prefix = includeA ? [r.colA || ""] : [];
+      if (r.type === "blank") return [...prefix, ...new Array(308).fill("")].join("\t");
+      if (r.type === "class_header") {
+        const clsCols = [];
+        CLASSES.forEach(cls => clsCols.push(cls.headerTop, "", "", "", "", "", ""));
+        return [...prefix, ...clsCols].join("\t");
+      }
+      if (r.type === "sub_header") {
+        const subs = [];
+        for (let c = 0; c < CLASSES.length; c++) subs.push(...FLAT_SUB_COLS);
+        return [...prefix, ...subs].join("\t");
+      }
+      const vals7 = getFlatRow7Values(r.type).map(v => Math.round(v));
+      const allVals = [];
+      for (let c = 0; c < CLASSES.length; c++) allVals.push(...vals7);
+      return [...prefix, ...allVals].join("\t");
+    }
+
+    function copyFlatSelectedRows() {
+      if (flatSelectedRows.size === 0) {
+        showToast("Ceklis minimal 1 baris di sebelah kiri terlebih dahulu.", "toast-amber");
+        return;
+      }
+      const includeA = document.getElementById("flat-chk-include-a").checked;
+      const chosen = FLAT_EXPORT_ROWS.filter(r => flatSelectedRows.has(r.rowNum));
+      const tsv = chosen.map(r => buildFlatTSVLine(r, includeA)).join("\n");
+      const colNote = includeA ? "Col A..KW (309 kolom)" : "Col B..KW (308 kolom)";
+      copyTextToClipboard(tsv, `Flat: ${chosen.length} baris × ${colNote} tersalin.`);
+    }
+
+    function exportFlatXLSX() {
+      if (typeof XLSX === "undefined") {
+        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "toast-amber");
+        return;
+      }
+      const ws = {};
+      const merges = [];
+      ws["!ref"] = `A1:${colIndexToLetter(308)}9`;
+      const cfLetter = colIndexToLetter(1 + 11 * 7 + 5);
+
+      FLAT_EXPORT_ROWS.forEach((r, rIdx) => {
+        const excelRow = rIdx + 1;
+        if (r.type === "blank") return;
+        if (r.type === "class_header") {
+          CLASSES.forEach((cls, cIdx) => {
+            const base = 1 + cIdx * 7;
+            ws[`${colIndexToLetter(base)}${excelRow}`] = { t: "s", v: cls.headerTop };
+            merges.push({ s: { r: rIdx, c: base }, e: { r: rIdx, c: base + 6 } });
+          });
+          return;
+        }
+        if (r.type === "sub_header") {
+          ws[`A${excelRow}`] = { t: "s", v: r.colA };
+          CLASSES.forEach((_, cIdx) => {
+            const base = 1 + cIdx * 7;
+            FLAT_SUB_COLS.forEach((cName, sIdx) => {
+              ws[`${colIndexToLetter(base + sIdx)}${excelRow}`] = { t: "s", v: cName };
+            });
+          });
+          return;
+        }
+        const vals7 = getFlatRow7Values(r.type).map(v => Math.round(v));
+        CLASSES.forEach((cls, cIdx) => {
+          const base = 1 + cIdx * 7;
+          for (let s = 0; s < 7; s++) {
+            const addr = `${colIndexToLetter(base + s)}${excelRow}`;
+            const v = vals7[s];
+            if (r.type === "data_rs") {
+              if (s === 1) ws[addr] = { t: "n", v, f: `$${cfLetter}3` };
+              else if (s === 5) ws[addr] = cls.isMaster ? { t: "n", v } : { t: "n", v, f: `$${cfLetter}3` };
+              else ws[addr] = { t: "n", v: 0 };
+            } else if (r.type === "data_dr") {
+              if (s === 0) ws[addr] = { t: "n", v, f: `$${cfLetter}7` };
+              else if (s === 5) ws[addr] = cls.isMaster ? { t: "n", v } : { t: "n", v, f: `$${cfLetter}7` };
+              else ws[addr] = { t: "n", v: 0 };
+            } else ws[addr] = { t: "n", v };
+          }
+        });
+      });
+
+      ws["!merges"] = merges;
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "flat");
+      XLSX.writeFile(wb, "Tarif_RS_Sheet_Flat.xlsx");
+      showToast("Berkas Tarif_RS_Sheet_Flat.xlsx berhasil diunduh.", "toast-emerald");
+    }
+
+    // =====================================================================
+    // 4. MENU 2: TEMPLATE OPERASI (1. UMUM, 2. cathlab, 3. Endoskopi)
+    // =====================================================================
     const OP_COLUMN_GROUPS = [
       { id: "op",    label: "Dokter Operator:1",      cols: ["DR", "RS", "JP", "BAHP", "OTHER", "TOTAL"] },
       { id: "assop", label: "Ass. Dokter Operator:2", cols: ["DR", "RS", "TOTAL"] },
@@ -801,65 +1268,99 @@
     });
 
     const OP_SHEET_ROWS = [
-      { rowNum: 1,  type: "class_header_top" },
-      { rowNum: 2,  type: "group_header" },
-      { rowNum: 3,  type: "sub_header" },
-      { rowNum: 4,  type: "block_title", title: "UMUM", blockIdx: 0 },
-      { rowNum: 5,  type: "data", blockIdx: 0, colA: "Part time",    colB: "Pribadi",  drPct: 0.975 },
-      { rowNum: 6,  type: "data", blockIdx: 0, colA: "Part time",    colB: "Asuransi", drPct: 0.900 },
-      { rowNum: 7,  type: "blank" },
-      { rowNum: 8,  type: "data", blockIdx: 0, colA: "full time",    colB: "Pribadi",  drPct: 0.775 },
-      { rowNum: 9,  type: "data", blockIdx: 0, colA: "full time",    colB: "Asuransi", drPct: 0.725 },
-      { rowNum: 10, type: "blank" },
-      { rowNum: 11, type: "data", blockIdx: 0, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
-      { rowNum: 12, type: "data", blockIdx: 0, colA: "Standard new", colB: "Asuransi", drPct: 0.750 },
-      { rowNum: 13, type: "class_header_mid" },
-      { rowNum: 14, type: "group_header" },
-      { rowNum: 15, type: "block_title_with_sub", title: "cathlab", blockIdx: 1 },
-      { rowNum: 16, type: "data", blockIdx: 1, colA: "Part time",    colB: "pribadi",  drPct: 0.975 },
-      { rowNum: 17, type: "data", blockIdx: 1, colA: "Part time",    colB: "asuransi", drPct: 0.900 },
-      { rowNum: 18, type: "blank" },
-      { rowNum: 19, type: "data", blockIdx: 1, colA: "full time",    colB: "pribadi",  drPct: 0.775 },
-      { rowNum: 20, type: "data", blockIdx: 1, colA: "full time",    colB: "asuransi", drPct: 0.725 },
-      { rowNum: 21, type: "blank" },
-      { rowNum: 22, type: "data", blockIdx: 1, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
-      { rowNum: 23, type: "data", blockIdx: 1, colA: "Standard new", colB: "Asuransi", drPct: 0.750 },
-      { rowNum: 24, type: "blank" },
-      { rowNum: 25, type: "class_header_top" },
-      { rowNum: 26, type: "group_header" },
-      { rowNum: 27, type: "sub_header" },
-      { rowNum: 28, type: "block_title", title: "Endoskopi", blockIdx: 2 },
-      { rowNum: 29, type: "data", blockIdx: 2, colA: "Part time",    colB: "Pribadi",  drPct: 0.975 },
-      { rowNum: 30, type: "data", blockIdx: 2, colA: "Part time",    colB: "Asuransi", drPct: 0.900 },
-      { rowNum: 31, type: "blank" },
-      { rowNum: 32, type: "data", blockIdx: 2, colA: "full time",    colB: "Pribadi",  drPct: 0.775 },
-      { rowNum: 33, type: "data", blockIdx: 2, colA: "full time",    colB: "Asuransi", drPct: 0.725 },
-      { rowNum: 34, type: "blank" },
-      { rowNum: 35, type: "data", blockIdx: 2, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
-      { rowNum: 36, type: "data", blockIdx: 2, colA: "Standard new", colB: "Asuransi", drPct: 0.750 }
+      { rowNum: 1,  type: "class_header_top", optionIdx: 0 },
+      { rowNum: 2,  type: "group_header",     optionIdx: 0 },
+      { rowNum: 3,  type: "sub_header",       optionIdx: 0 },
+      { rowNum: 4,  type: "option_title", title: "UMUM", optionIdx: 0 },
+      { rowNum: 5,  type: "data", optionIdx: 0, colA: "Part time",    colB: "Pribadi",  drPct: 0.975 },
+      { rowNum: 6,  type: "data", optionIdx: 0, colA: "Part time",    colB: "Asuransi", drPct: 0.900 },
+      { rowNum: 8,  type: "data", optionIdx: 0, colA: "full time",    colB: "Pribadi",  drPct: 0.775 },
+      { rowNum: 9,  type: "data", optionIdx: 0, colA: "full time",    colB: "Asuransi", drPct: 0.725 },
+      { rowNum: 11, type: "data", optionIdx: 0, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
+      { rowNum: 12, type: "data", optionIdx: 0, colA: "Standard new", colB: "Asuransi", drPct: 0.750 },
+
+      { rowNum: 13, type: "class_header_mid", optionIdx: 1 },
+      { rowNum: 14, type: "group_header",     optionIdx: 1 },
+      { rowNum: 15, type: "option_title_with_sub", title: "cathlab", optionIdx: 1 },
+      { rowNum: 16, type: "data", optionIdx: 1, colA: "Part time",    colB: "pribadi",  drPct: 0.975 },
+      { rowNum: 17, type: "data", optionIdx: 1, colA: "Part time",    colB: "asuransi", drPct: 0.900 },
+      { rowNum: 19, type: "data", optionIdx: 1, colA: "full time",    colB: "pribadi",  drPct: 0.775 },
+      { rowNum: 20, type: "data", optionIdx: 1, colA: "full time",    colB: "asuransi", drPct: 0.725 },
+      { rowNum: 22, type: "data", optionIdx: 1, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
+      { rowNum: 23, type: "data", optionIdx: 1, colA: "Standard new", colB: "Asuransi", drPct: 0.750 },
+
+      { rowNum: 25, type: "class_header_top", optionIdx: 2 },
+      { rowNum: 26, type: "group_header",     optionIdx: 2 },
+      { rowNum: 27, type: "sub_header",       optionIdx: 2 },
+      { rowNum: 28, type: "option_title", title: "Endoskopi", optionIdx: 2 },
+      { rowNum: 29, type: "data", optionIdx: 2, colA: "Part time",    colB: "Pribadi",  drPct: 0.975 },
+      { rowNum: 30, type: "data", optionIdx: 2, colA: "Part time",    colB: "Asuransi", drPct: 0.900 },
+      { rowNum: 32, type: "data", optionIdx: 2, colA: "full time",    colB: "Pribadi",  drPct: 0.775 },
+      { rowNum: 33, type: "data", optionIdx: 2, colA: "full time",    colB: "Asuransi", drPct: 0.725 },
+      { rowNum: 35, type: "data", optionIdx: 2, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
+      { rowNum: 36, type: "data", optionIdx: 2, colA: "Standard new", colB: "Asuransi", drPct: 0.750 }
+    ];
+
+    const OP_EXPORT_ROWS = [
+      { rowNum: 1,  type: "class_header_top", optionIdx: 0 },
+      { rowNum: 2,  type: "group_header",     optionIdx: 0 },
+      { rowNum: 3,  type: "sub_header",       optionIdx: 0 },
+      { rowNum: 4,  type: "option_title", title: "UMUM", optionIdx: 0 },
+      { rowNum: 5,  type: "data", optionIdx: 0, colA: "Part time",    colB: "Pribadi",  drPct: 0.975 },
+      { rowNum: 6,  type: "data", optionIdx: 0, colA: "Part time",    colB: "Asuransi", drPct: 0.900 },
+      { rowNum: 7,  type: "blank", optionIdx: 0 },
+      { rowNum: 8,  type: "data", optionIdx: 0, colA: "full time",    colB: "Pribadi",  drPct: 0.775 },
+      { rowNum: 9,  type: "data", optionIdx: 0, colA: "full time",    colB: "Asuransi", drPct: 0.725 },
+      { rowNum: 10, type: "blank", optionIdx: 0 },
+      { rowNum: 11, type: "data", optionIdx: 0, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
+      { rowNum: 12, type: "data", optionIdx: 0, colA: "Standard new", colB: "Asuransi", drPct: 0.750 },
+      { rowNum: 13, type: "class_header_mid", optionIdx: 1 },
+      { rowNum: 14, type: "group_header",     optionIdx: 1 },
+      { rowNum: 15, type: "option_title_with_sub", title: "cathlab", optionIdx: 1 },
+      { rowNum: 16, type: "data", optionIdx: 1, colA: "Part time",    colB: "pribadi",  drPct: 0.975 },
+      { rowNum: 17, type: "data", optionIdx: 1, colA: "Part time",    colB: "asuransi", drPct: 0.900 },
+      { rowNum: 18, type: "blank", optionIdx: 1 },
+      { rowNum: 19, type: "data", optionIdx: 1, colA: "full time",    colB: "pribadi",  drPct: 0.775 },
+      { rowNum: 20, type: "data", optionIdx: 1, colA: "full time",    colB: "asuransi", drPct: 0.725 },
+      { rowNum: 21, type: "blank", optionIdx: 1 },
+      { rowNum: 22, type: "data", optionIdx: 1, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
+      { rowNum: 23, type: "data", optionIdx: 1, colA: "Standard new", colB: "Asuransi", drPct: 0.750 },
+      { rowNum: 24, type: "blank", optionIdx: 1 },
+      { rowNum: 25, type: "class_header_top", optionIdx: 2 },
+      { rowNum: 26, type: "group_header",     optionIdx: 2 },
+      { rowNum: 27, type: "sub_header",       optionIdx: 2 },
+      { rowNum: 28, type: "option_title", title: "Endoskopi", optionIdx: 2 },
+      { rowNum: 29, type: "data", optionIdx: 2, colA: "Part time",    colB: "Pribadi",  drPct: 0.975 },
+      { rowNum: 30, type: "data", optionIdx: 2, colA: "Part time",    colB: "Asuransi", drPct: 0.900 },
+      { rowNum: 31, type: "blank", optionIdx: 2 },
+      { rowNum: 32, type: "data", optionIdx: 2, colA: "full time",    colB: "Pribadi",  drPct: 0.775 },
+      { rowNum: 33, type: "data", optionIdx: 2, colA: "full time",    colB: "Asuransi", drPct: 0.725 },
+      { rowNum: 34, type: "blank", optionIdx: 2 },
+      { rowNum: 35, type: "data", optionIdx: 2, colA: "Standard new", colB: "Pribadi",  drPct: 0.800 },
+      { rowNum: 36, type: "data", optionIdx: 2, colA: "Standard new", colB: "Asuransi", drPct: 0.750 }
     ];
 
     const OP_DEFAULTS = [
-      { op: 25410000, km: 6050000 },
-      { op: 2541000,  km: 2662000 },
-      { op: 2541000,  km: 2662000 }
+      { op: 0, km: 0 },
+      { op: 0, km: 0 },
+      { op: 0, km: 0 }
     ];
 
-    let opActiveBlock = 0;
-    let opBlockValues = OP_DEFAULTS.map(d => ({ ...d }));
-    let opSelectedRows = new Set(); // UNCHECKED BY DEFAULT (0 rows)
+    let opActiveOption = 0;
+    let opOptionValues = OP_DEFAULTS.map(d => ({ ...d }));
+    let opSelectedRows = new Set();
     let opMatrixCache = {};
 
-    const OP_STICKY_PX = 290; // 74 + 124 + 92
+    const OP_STICKY_PX = 290;
     const OP_SUBCOL_PX = 74;
-    const OP_CLASS_PX = 38 * OP_SUBCOL_PX; // 2,812px
+    const OP_CLASS_PX = 38 * OP_SUBCOL_PX;
     let opWinStart = -1;
     let opWinEnd = -1;
 
     function computeOp38ForCell(rowDef, clsObj) {
-      const bIdx = rowDef.blockIdx;
-      const baseOp = opBlockValues[bIdx].op;
-      const baseKm = opBlockValues[bIdx].km;
+      const bIdx = rowDef.optionIdx;
+      const baseOp = opOptionValues[bIdx].op;
+      const baseKm = opOptionValues[bIdx].km;
 
       let opTotal = 0;
       let kmTotal = 0;
@@ -896,169 +1397,140 @@
 
     function rebuildOpCache() {
       opMatrixCache = {};
-      OP_SHEET_ROWS.forEach(r => {
+      OP_EXPORT_ROWS.forEach(r => {
         if (r.type === "data") {
           opMatrixCache[r.rowNum] = CLASSES.map(cls => computeOp38ForCell(r, cls));
         }
       });
     }
 
-    function selectOpBlock(idx) {
-      opActiveBlock = idx;
+    function selectOpOption(idx) {
+      opActiveOption = idx;
       [0, 1, 2].forEach(i => {
         const btn = document.getElementById(`op-tab-${i}`);
-        btn.className = i === idx
-          ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#38bdf8] text-slate-950"
-          : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white";
+        if (!btn) return;
+        if (i === idx) btn.classList.add("active");
+        else btn.classList.remove("active");
       });
-      document.getElementById("op_input_pj").value = opBlockValues[idx].op;
-      document.getElementById("op_input_ql").value = opBlockValues[idx].km;
+      setFormattedInputValue("op_input_pj", opOptionValues[idx].op);
+      setFormattedInputValue("op_input_ql", opOptionValues[idx].km);
+
+      if (activeMainMenu === "OPERASI") {
+        renderOpViewport(true);
+      }
     }
 
-    function onOpInputChange(field, rawVal) {
-      opBlockValues[opActiveBlock][field] = parseFloat(rawVal) || 0;
+    function onOpInputChange(field, inputEl) {
+      opOptionValues[opActiveOption][field] = handleNumericInput(inputEl);
       rebuildOpCache();
       renderOpViewport(true);
     }
 
     function resetOpApp() {
-      opBlockValues = OP_DEFAULTS.map(d => ({ ...d }));
+      opOptionValues = OP_DEFAULTS.map(d => ({ ...d }));
       opSelectedRows.clear();
-      document.getElementById("opRowPresetSelect").value = "NONE";
-      selectOpBlock(opActiveBlock);
+      selectOpOption(opActiveOption);
       updateOpCounter();
       rebuildOpCache();
       renderOpViewport(true);
-      showToast("Template Operasi di-reset & pilihan baris dikosongkan (0 baris)", "bg-[#38bdf8] text-slate-950");
-    }
-
-    function initOpJumpSelect() {
-      const sel = document.getElementById("opJumpClassSelect");
-      CLASSES.forEach((c, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `${c.headerTop} (${colIndexToLetter(2 + idx * 38)})`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function opJumpToClass(val) {
-      const idx = parseInt(val, 10) || 0;
-      document.getElementById("opGridViewport").scrollTo({ left: idx * OP_CLASS_PX, behavior: "smooth" });
+      showToast("Data Template Operasi dikosongkan.", "toast-cyan");
     }
 
     function toggleOpRow(rowNum, checked) {
       if (checked) opSelectedRows.add(rowNum);
       else opSelectedRows.delete(rowNum);
-      document.getElementById("opRowPresetSelect").value = opSelectedRows.size === 0 ? "NONE" : "";
-      updateOpCounter();
-      renderOpViewport(true);
-    }
-
-    function applyOpRowPreset(preset) {
-      if (!preset) return;
-      opSelectedRows.clear();
-      if (preset === "ALL") OP_SHEET_ROWS.forEach(r => opSelectedRows.add(r.rowNum));
-      else if (preset === "DATA_UMUM") [5, 6, 8, 9, 11, 12].forEach(n => opSelectedRows.add(n));
-      else if (preset === "DATA_CATH") [16, 17, 19, 20, 22, 23].forEach(n => opSelectedRows.add(n));
-      else if (preset === "DATA_ENDO") [29, 30, 32, 33, 35, 36].forEach(n => opSelectedRows.add(n));
       updateOpCounter();
       renderOpViewport(true);
     }
 
     function updateOpCounter() {
-      document.getElementById("op-copy-label").textContent = `Copy ke Excel (${opSelectedRows.size} baris)`;
+      const lbl = document.getElementById("op-copy-label");
+      if (lbl) lbl.textContent = `Copy ke Excel (${opSelectedRows.size} baris)`;
     }
 
     function renderOpViewport(force = false) {
+      const tbody = document.getElementById("opMatrixTbody");
+      if (!tbody) return;
+
+      if (activeMainMenu !== "OPERASI") {
+        tbody.innerHTML = "";
+        return;
+      }
+
       const viewport = document.getElementById("opGridViewport");
       const track = document.getElementById("opVirtualTrack");
+      if (!viewport || !track) return;
       track.style.width = `${OP_STICKY_PX + CLASSES.length * OP_CLASS_PX}px`;
 
-      const scrollLeft = viewport.scrollLeft;
+      const scrollLeft = Math.max(0, viewport.scrollLeft || 0);
       const viewWidth = viewport.clientWidth || 1200;
       const rawStart = Math.floor(Math.max(0, scrollLeft - OP_STICKY_PX) / OP_CLASS_PX);
       const rawEnd = Math.min(CLASSES.length - 1, Math.ceil((scrollLeft + viewWidth) / OP_CLASS_PX));
       const winStart = Math.max(0, rawStart - 1);
       const winEnd = Math.min(CLASSES.length - 1, rawEnd + 1);
 
-      document.getElementById("op-viewport-indicator").textContent =
-        `Menampilkan Kelas #${rawStart + 1} (${CLASSES[rawStart].headerTop}) s.d. #${rawEnd + 1} (${CLASSES[rawEnd].headerTop})`;
-
-      const jumpSel = document.getElementById("opJumpClassSelect");
-      if (document.activeElement !== jumpSel) jumpSel.value = rawStart;
-
       if (!force && winStart === opWinStart && winEnd === opWinEnd) return;
       opWinStart = winStart;
       opWinEnd = winEnd;
 
       const leftPx = winStart * OP_CLASS_PX;
-      const rightPx = (CLASSES.length - 1 - winEnd) * OP_CLASS_PX;
+      const rightPx = Math.max(0, (CLASSES.length - 1 - winEnd) * OP_CLASS_PX);
       const visClasses = CLASSES.slice(winStart, winEnd + 1);
 
       const groupRowHTML = visClasses.map(() =>
         OP_COLUMN_GROUPS.map(grp => {
           const w = grp.cols.length * OP_SUBCOL_PX;
           const isMain = grp.id === "op" || grp.id === "an" || grp.id === "km";
-          const bg = isMain ? "bg-[#111827] text-slate-200" : "bg-[#0b1120] text-slate-500";
-          return `<td colspan="${grp.cols.length}" style="width:${w}px;min-width:${w}px;" class="py-1.5 px-2 text-center font-semibold border-x border-slate-800/80 ${bg}">${grp.label}</td>`;
+          const bg = isMain ? "background:#111827;color:#e2e8f0;" : "background:#0b1120;color:#64748b;";
+          return `<td colspan="${grp.cols.length}" style="width:${w}px;min-width:${w}px;padding:6px 8px;text-align:center;font-weight:600;border-left:1px solid #1e293b;border-right:1px solid #1e293b;${bg}">${grp.label}</td>`;
         }).join("")
       ).join("");
 
       const subRowHTML = visClasses.map(() =>
         OP_SUB_NAMES.map((sName, sIdx) => {
           const gId = OP_SUB_GRP_ID[sIdx];
-          let color = "text-slate-500";
-          if (gId === "op" && sName === "TOTAL") color = "text-[#38bdf8] font-bold";
-          else if (gId === "an" && sName === "TOTAL") color = "text-amber-300 font-bold";
-          else if (gId === "km" && sName === "KAMAR") color = "text-[#10b981] font-bold";
-          return `<td style="width:${OP_SUBCOL_PX}px;min-width:${OP_SUBCOL_PX}px;" class="py-1.5 px-2 text-right font-mono text-[11px] bg-[#0b1120] border-x border-slate-800/60 ${color}">${sName}</td>`;
+          let color = "color:#64748b;";
+          if (gId === "op" && sName === "TOTAL") color = "color:#38bdf8;font-weight:700;";
+          else if (gId === "an" && sName === "TOTAL") color = "color:#fbbf24;font-weight:700;";
+          else if (gId === "km" && sName === "KAMAR") color = "color:#10b981;font-weight:700;";
+          return `<td style="width:${OP_SUBCOL_PX}px;min-width:${OP_SUBCOL_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);font-size:11px;background:#0b1120;border-left:1px solid #1e293b;border-right:1px solid #1e293b;${color}">${sName}</td>`;
         }).join("")
       ).join("");
 
       const leftTD = leftPx > 0 ? `<td style="width:${leftPx}px;min-width:${leftPx}px;"></td>` : "";
       const rightTD = rightPx > 0 ? `<td style="width:${rightPx}px;min-width:${rightPx}px;"></td>` : "";
 
-      document.getElementById("opMatrixTbody").innerHTML = OP_SHEET_ROWS.map(r => {
+      const visibleOpRows = OP_SHEET_ROWS.filter(r => r.optionIdx === opActiveOption);
+
+      tbody.innerHTML = visibleOpRows.map(r => {
         const isChecked = opSelectedRows.has(r.rowNum);
-        const rowHl = isChecked ? "bg-sky-950/25" : "";
+        const rowHl = isChecked ? "row-selected" : "";
         const stickyChk = `
-          <td class="op-st-chk bg-[#0b1120] py-1.5 px-2 font-mono text-[11px] border-r border-slate-800/90">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none w-full">
-              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleOpRow(${r.rowNum}, this.checked)"
-                class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
-              <span class="${isChecked ? "text-[#38bdf8] font-bold" : "text-slate-500"}">R${r.rowNum}</span>
+          <td class="op-st-chk cell-chk">
+            <label>
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleOpRow(${r.rowNum}, this.checked)" />
+              <span class="${isChecked ? "text-cyan font-bold" : "text-dim"}">R${r.rowNum}</span>
             </label>
           </td>
         `;
 
-        if (r.type === "blank") {
+        if (r.type === "option_title") {
+          const titleCol = r.title === "UMUM" ? "color:#38bdf8;" : "color:#10b981;";
           return `
-            <tr class="h-5 bg-[#0b1120]/70 border-y border-slate-800/40 ${rowHl}">
+            <tr style="background:#111827;border-top:1px solid #1e293b;border-bottom:1px solid #1e293b;" class="${rowHl}">
               ${stickyChk}
-              <td class="op-st-a bg-[#0b1120] px-2.5 border-r border-slate-800/60"></td>
-              <td class="op-st-b bg-[#0b1120] px-2.5 border-r border-slate-800/60"></td>
-              ${leftTD}<td colspan="${visClasses.length * 38}"></td>${rightTD}
+              <td class="op-st-a" style="background:#111827;padding:6px 10px;font-weight:700;font-family:var(--font-mono);font-size:12px;border-right:1px solid #1e293b;${titleCol}">${r.title}</td>
+              <td class="op-st-b" style="background:#111827;padding:6px 10px;border-right:1px solid #1e293b;"></td>
+              ${leftTD}<td colspan="${visClasses.length * 38}" style="padding:6px 12px;font-size:11px;font-family:var(--font-mono);color:#64748b;">${r.title}</td>${rightTD}
             </tr>`;
         }
 
-        if (r.type === "block_title") {
-          const titleCol = r.title === "UMUM" ? "text-[#38bdf8]" : "text-[#10b981]";
+        if (r.type === "option_title_with_sub") {
           return `
-            <tr class="border-y border-slate-800 bg-[#111827] ${rowHl}">
+            <tr style="background:rgba(30,27,75,0.35);border-bottom:1px solid #334155;" class="${rowHl}">
               ${stickyChk}
-              <td class="op-st-a bg-[#111827] py-1.5 px-2.5 font-bold font-mono text-xs ${titleCol} border-r border-slate-800">${r.title}</td>
-              <td class="op-st-b bg-[#111827] py-1.5 px-2.5 border-r border-slate-800"></td>
-              ${leftTD}<td colspan="${visClasses.length * 38}" class="py-1.5 px-3 text-[11px] font-mono text-slate-500">${r.title}</td>${rightTD}
-            </tr>`;
-        }
-
-        if (r.type === "block_title_with_sub") {
-          return `
-            <tr class="border-b border-slate-700 bg-indigo-950/20 ${rowHl}">
-              ${stickyChk}
-              <td class="op-st-a bg-[#111827] py-1.5 px-2.5 font-bold font-mono text-xs text-indigo-400 border-r border-slate-800">${r.title}</td>
-              <td class="op-st-b bg-[#111827] py-1.5 px-2.5 border-r border-slate-800"></td>
+              <td class="op-st-a" style="background:#111827;padding:6px 10px;font-weight:700;font-family:var(--font-mono);font-size:12px;color:#818cf8;border-right:1px solid #1e293b;">${r.title}</td>
+              <td class="op-st-b" style="background:#111827;padding:6px 10px;border-right:1px solid #1e293b;"></td>
               ${leftTD}${subRowHTML}${rightTD}
             </tr>`;
         }
@@ -1068,78 +1540,74 @@
             const lbl = r.type === "class_header_mid" ? cls.headerMid : cls.headerTop;
             const startLet = colIndexToLetter(2 + cls.idx * 38);
             const mStyle = cls.isMaster
-              ? "bg-emerald-950/80 text-emerald-300 border-emerald-600/60"
-              : "bg-[#111827] text-[#38bdf8] border-slate-800";
+              ? "background:rgba(6,78,59,0.75);color:#6ee7b7;border-color:rgba(16,185,129,0.5);"
+              : "background:#111827;color:#38bdf8;border-color:#1e293b;";
             return `
-              <td colspan="38" style="width:${OP_CLASS_PX}px;min-width:${OP_CLASS_PX}px;"
-                class="py-2 px-3 text-left font-mono text-xs font-bold border-x ${mStyle}">
-                <span class="inline-flex items-center gap-2 sticky left-[302px]">
+              <td colspan="38" style="width:${OP_CLASS_PX}px;min-width:${OP_CLASS_PX}px;padding:8px 12px;text-align:left;font-family:var(--font-mono);font-size:12px;font-weight:700;border-left:1px solid;border-right:1px solid;${mStyle}">
+                <span style="display:inline-flex;align-items:center;gap:8px;position:sticky;left:302px;">
                   <span>${lbl}</span>
-                  <span class="text-[10px] opacity-60 font-normal">(${startLet})</span>
-                  ${cls.isMaster ? '<span class="px-1.5 py-0.5 rounded bg-[#10b981] text-slate-950 text-[10px] font-extrabold">MASTER</span>' : ''}
+                  <span style="font-size:10px;opacity:0.65;font-weight:400;">(${startLet})</span>
+                  ${cls.isMaster ? '<span class="badge-master">MASTER</span>' : ''}
                 </span>
               </td>`;
           }).join("");
 
           return `
-            <tr class="bg-[#0b1120] border-t border-slate-700 border-b border-slate-800 ${rowHl}">
+            <tr style="background:#0b1120;border-top:1px solid #334155;border-bottom:1px solid #1e293b;" class="${rowHl}">
               ${stickyChk}
-              <td class="op-st-a bg-[#0b1120] py-2 px-2.5 border-r border-slate-800"></td>
-              <td class="op-st-b bg-[#0b1120] py-2 px-2.5 border-r border-slate-800"></td>
+              <td class="op-st-a" style="background:#0b1120;padding:8px 10px;border-right:1px solid #1e293b;"></td>
+              <td class="op-st-b" style="background:#0b1120;padding:8px 10px;border-right:1px solid #1e293b;"></td>
               ${leftTD}${clsCells}${rightTD}
             </tr>`;
         }
 
         if (r.type === "group_header") {
           return `
-            <tr class="bg-[#0b1120] border-b border-slate-800 ${rowHl}">
+            <tr style="background:#0b1120;border-bottom:1px solid #1e293b;" class="${rowHl}">
               ${stickyChk}
-              <td class="op-st-a bg-[#0b1120] py-1.5 px-2.5 border-r border-slate-800"></td>
-              <td class="op-st-b bg-[#0b1120] py-1.5 px-2.5 border-r border-slate-800"></td>
+              <td class="op-st-a" style="background:#0b1120;padding:6px 10px;border-right:1px solid #1e293b;"></td>
+              <td class="op-st-b" style="background:#0b1120;padding:6px 10px;border-right:1px solid #1e293b;"></td>
               ${leftTD}${groupRowHTML}${rightTD}
             </tr>`;
         }
 
         if (r.type === "sub_header") {
           return `
-            <tr class="bg-[#0b1120] border-b border-slate-700 ${rowHl}">
+            <tr style="background:#0b1120;border-bottom:1px solid #334155;" class="${rowHl}">
               ${stickyChk}
-              <td class="op-st-a bg-[#0b1120] py-1.5 px-2.5 border-r border-slate-800"></td>
-              <td class="op-st-b bg-[#0b1120] py-1.5 px-2.5 border-r border-slate-800"></td>
+              <td class="op-st-a" style="background:#0b1120;padding:6px 10px;border-right:1px solid #1e293b;"></td>
+              <td class="op-st-b" style="background:#0b1120;padding:6px 10px;border-right:1px solid #1e293b;"></td>
               ${leftTD}${subRowHTML}${rightTD}
             </tr>`;
         }
 
-        // Data row
         const isAsr = r.colB.toLowerCase() === "asuransi";
         const penjaminSpan = isAsr
-          ? `<span class="font-mono text-[11px] font-medium text-blue-300">${r.colB}</span>`
-          : `<span class="font-mono text-[11px] font-medium text-teal-300">${r.colB}</span>`;
+          ? `<span class="font-mono text-blue" style="font-size:11px;font-weight:500;">${r.colB}</span>`
+          : `<span class="font-mono text-teal" style="font-size:11px;font-weight:500;">${r.colB}</span>`;
 
         const rowMat = opMatrixCache[r.rowNum];
         const dataCells = visClasses.map(cls => {
           const vals = rowMat[cls.idx];
-          const mBg = cls.isMaster ? "bg-emerald-950/15" : "";
+          const mBg = cls.isMaster ? "background:rgba(6,78,59,0.16);" : "";
           return vals.map((v, sIdx) => {
-            const bClass = sIdx === 0
-              ? "border-l border-l-slate-700 border-r border-r-slate-800/50"
-              : "border-x border-slate-800/50";
-            let style = `text-slate-600 ${mBg}`;
+            const bLeft = sIdx === 0 ? "border-left:1px solid #334155;" : "border-left:1px solid rgba(30,41,59,0.55);";
+            let style = `color:#475569;${mBg}`;
             if (v > 0) {
-              if (sIdx === 5) style = "text-[#38bdf8] font-bold bg-sky-500/10";
-              else if (sIdx === 11) style = "text-amber-300 font-semibold bg-amber-500/10";
-              else if (sIdx === 33) style = "text-[#10b981] font-bold bg-emerald-500/10";
-              else style = `text-slate-200 ${mBg}`;
+              if (sIdx === 5) style = "color:#38bdf8;font-weight:700;background:rgba(56,189,248,0.1);";
+              else if (sIdx === 11) style = "color:#fbbf24;font-weight:600;background:rgba(251,191,36,0.1);";
+              else if (sIdx === 33) style = "color:#10b981;font-weight:700;background:rgba(16,185,129,0.1);";
+              else style = `color:#e2e8f0;${mBg}`;
             }
-            return `<td style="width:${OP_SUBCOL_PX}px;min-width:${OP_SUBCOL_PX}px;" class="py-1.5 px-2 text-right font-mono ${bClass} ${style}">${fmt(v)}</td>`;
+            return `<td style="width:${OP_SUBCOL_PX}px;min-width:${OP_SUBCOL_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);border-right:1px solid rgba(30,41,59,0.55);${bLeft}${style}">${fmt(v)}</td>`;
           }).join("");
         }).join("");
 
         return `
-          <tr class="hover:bg-slate-800/40 border-b border-slate-800/60 transition-colors ${rowHl}">
+          <tr class="row-data ${rowHl}" style="border-bottom:1px solid rgba(30,41,59,0.65);">
             ${stickyChk}
-            <td class="op-st-a bg-[#111827] py-1.5 px-2.5 font-medium text-slate-200 border-r border-slate-800">${r.colA}</td>
-            <td class="op-st-b bg-[#111827] py-1.5 px-2.5 border-r border-slate-800">${penjaminSpan}</td>
+            <td class="op-st-a" style="background:#111827;padding:6px 10px;font-weight:500;color:#e2e8f0;border-right:1px solid #1e293b;">${r.colA}</td>
+            <td class="op-st-b" style="background:#111827;padding:6px 10px;border-right:1px solid #1e293b;">${penjaminSpan}</td>
             ${leftTD}${dataCells}${rightTD}
           </tr>`;
       }).join("");
@@ -1148,8 +1616,8 @@
     function buildOpTSVLine(r, includeAB) {
       const prefix = includeAB ? [r.colA || "", r.colB || ""] : [];
       if (r.type === "blank") return [...prefix, ...new Array(1672).fill("")].join("\t");
-      if (r.type === "block_title") return [...(includeAB ? [r.title, ""] : []), ...new Array(1672).fill("")].join("\t");
-      if (r.type === "block_title_with_sub") {
+      if (r.type === "option_title") return [...(includeAB ? [r.title, ""] : []), ...new Array(1672).fill("")].join("\t");
+      if (r.type === "option_title_with_sub") {
         const subs = [];
         for (let c = 0; c < CLASSES.length; c++) subs.push(...OP_SUB_NAMES);
         return [...(includeAB ? [r.title, ""] : []), ...subs].join("\t");
@@ -1190,19 +1658,19 @@
 
     function copyOpSelectedRows() {
       if (opSelectedRows.size === 0) {
-        showToast("Pilih/ceklis minimal 1 baris terlebih dahulu!", "bg-amber-500 text-slate-950");
+        showToast("Ceklis minimal 1 baris di sebelah kiri terlebih dahulu.", "toast-amber");
         return;
       }
       const includeAB = document.getElementById("op-chk-include-ab").checked;
-      const chosen = OP_SHEET_ROWS.filter(r => opSelectedRows.has(r.rowNum));
+      const chosen = OP_EXPORT_ROWS.filter(r => opSelectedRows.has(r.rowNum));
       const tsv = chosen.map(r => buildOpTSVLine(r, includeAB)).join("\n");
       const colNote = includeAB ? "Col A..BLH (1.674 kolom)" : "Col C..BLH (1.672 kolom)";
-      copyTextToClipboard(tsv, `Template Operasi: ${chosen.length} baris × ${colNote} tersalin!`);
+      copyTextToClipboard(tsv, `Template Operasi: ${chosen.length} baris × ${colNote} tersalin.`);
     }
 
     function exportOpXLSX() {
       if (typeof XLSX === "undefined") {
-        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "bg-amber-500 text-slate-950");
+        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "toast-amber");
         return;
       }
       const ws = {};
@@ -1210,17 +1678,17 @@
       ws["!ref"] = `A1:${colIndexToLetter(1673)}36`;
 
       const masterStartCol = 2 + 11 * 38;
-      const masterPjLet = colIndexToLetter(masterStartCol + 5);  // PJ
-      const masterQlLet = colIndexToLetter(masterStartCol + 33); // QL
+      const masterPjLet = colIndexToLetter(masterStartCol + 5);
+      const masterQlLet = colIndexToLetter(masterStartCol + 33);
 
-      OP_SHEET_ROWS.forEach((r, rIdx) => {
+      OP_EXPORT_ROWS.forEach((r, rIdx) => {
         const excelRow = rIdx + 1;
         if (r.type === "blank") return;
-        if (r.type === "block_title") {
+        if (r.type === "option_title") {
           ws[`A${excelRow}`] = { t: "s", v: r.title };
           return;
         }
-        if (r.type === "block_title_with_sub") {
+        if (r.type === "option_title_with_sub") {
           ws[`A${excelRow}`] = { t: "s", v: r.title };
           CLASSES.forEach((_, cIdx) => {
             const base = 2 + cIdx * 38;
@@ -1262,7 +1730,7 @@
         if (r.type === "data") {
           ws[`A${excelRow}`] = { t: "s", v: r.colA };
           ws[`B${excelRow}`] = { t: "s", v: r.colB };
-          const bIdx = r.blockIdx;
+          const bIdx = r.optionIdx;
           const rowMat = opMatrixCache[r.rowNum];
 
           CLASSES.forEach((cls, cIdx) => {
@@ -1307,361 +1775,42 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "STANDARD ASURANSI");
       XLSX.writeFile(wb, "Template_Operasi_STANDARD_ASURANSI.xlsx");
-      showToast("File Template_Operasi_STANDARD_ASURANSI.xlsx berhasil diunduh!");
+      showToast("Berkas Template_Operasi_STANDARD_ASURANSI.xlsx berhasil diunduh.", "toast-emerald");
     }
 
-    // =========================================================================
-    // 4. MENU 2 LOGIC: FLAT (SHEET 'flat' — 9 BARIS x 309 KOLOM A..KW)
-    // =========================================================================
-    const FLAT_SUB_COLS = ["DR", "RS", "JP", "BAHP", "OTHER", "TOTAL", "KSO"];
-    const FLAT_ROWS = [
-      { rowNum: 1, type: "class_header" },
-      { rowNum: 2, type: "sub_header", colA: "FLAT RS" },
-      { rowNum: 3, type: "data_rs",    colA: "" },
-      { rowNum: 4, type: "blank" },
-      { rowNum: 5, type: "class_header" },
-      { rowNum: 6, type: "sub_header", colA: "FLAT DR" },
-      { rowNum: 7, type: "data_dr",    colA: "" },
-      { rowNum: 8, type: "blank" },
-      { rowNum: 9, type: "data_r9",    colA: "" }
-    ];
-
-    const FLAT_DEFAULTS = { rs: 1000, dr: 2000, r9: 5000000 };
-    let flatValues = { ...FLAT_DEFAULTS };
-    let flatSelectedRows = new Set(); // UNCHECKED BY DEFAULT (0 rows)
-
-    const FLAT_STICKY_PX = 190; // 74 + 116
-    const FLAT_SUBCOL_PX = 76;
-    const FLAT_CLASS_PX = 7 * FLAT_SUBCOL_PX; // 532px per class (44 classes = 23,408px)
-    let flatWinStart = -1;
-    let flatWinEnd = -1;
-
-    function onFlatInputChange(field, rawVal) {
-      flatValues[field] = parseFloat(rawVal) || 0;
-      renderFlatViewport(true);
-    }
-
-    function resetFlatApp() {
-      flatValues = { ...FLAT_DEFAULTS };
-      flatSelectedRows.clear();
-      document.getElementById("flat_input_rs").value = flatValues.rs;
-      document.getElementById("flat_input_dr").value = flatValues.dr;
-      document.getElementById("flat_input_r9").value = flatValues.r9;
-      document.getElementById("flatRowPresetSelect").value = "NONE";
-      updateFlatCounter();
-      renderFlatViewport(true);
-      showToast("Sheet Flat di-reset & pilihan baris dikosongkan (0 baris)", "bg-[#38bdf8] text-slate-950");
-    }
-
-    function initFlatJumpSelect() {
-      const sel = document.getElementById("flatJumpClassSelect");
-      CLASSES.forEach((c, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `${c.headerTop} (${colIndexToLetter(1 + idx * 7)})`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function flatJumpToClass(val) {
-      const idx = parseInt(val, 10) || 0;
-      document.getElementById("flatGridViewport").scrollTo({ left: idx * FLAT_CLASS_PX, behavior: "smooth" });
-    }
-
-    function toggleFlatRow(rowNum, checked) {
-      if (checked) flatSelectedRows.add(rowNum);
-      else flatSelectedRows.delete(rowNum);
-      document.getElementById("flatRowPresetSelect").value = flatSelectedRows.size === 0 ? "NONE" : "";
-      updateFlatCounter();
-      renderFlatViewport(true);
-    }
-
-    function applyFlatRowPreset(preset) {
-      if (!preset) return;
-      flatSelectedRows.clear();
-      if (preset === "ALL") FLAT_ROWS.forEach(r => flatSelectedRows.add(r.rowNum));
-      else if (preset === "FLAT_RS") [1, 2, 3].forEach(n => flatSelectedRows.add(n));
-      else if (preset === "FLAT_DR") [5, 6, 7].forEach(n => flatSelectedRows.add(n));
-      else if (preset === "DATA_ONLY") [3, 7, 9].forEach(n => flatSelectedRows.add(n));
-      updateFlatCounter();
-      renderFlatViewport(true);
-    }
-
-    function updateFlatCounter() {
-      document.getElementById("flat-copy-label").textContent = `Copy ke Excel (${flatSelectedRows.size} baris)`;
-    }
-
-    function getFlatRow7Values(rowType) {
-      if (rowType === "data_rs") {
-        const v = flatValues.rs;
-        return [0, v, 0, 0, 0, v, 0];
-      }
-      if (rowType === "data_dr") {
-        const v = flatValues.dr;
-        return [v, 0, 0, 0, 0, v, 0];
-      }
-      if (rowType === "data_r9") {
-        const v = flatValues.r9;
-        return [0, v, 0, 0, 0, v, 0];
-      }
-      return [0, 0, 0, 0, 0, 0, 0];
-    }
-
-    function renderFlatViewport(force = false) {
-      const viewport = document.getElementById("flatGridViewport");
-      const track = document.getElementById("flatVirtualTrack");
-      track.style.width = `${FLAT_STICKY_PX + CLASSES.length * FLAT_CLASS_PX}px`;
-
-      const scrollLeft = viewport.scrollLeft;
-      const viewWidth = viewport.clientWidth || 1200;
-      const rawStart = Math.floor(Math.max(0, scrollLeft - FLAT_STICKY_PX) / FLAT_CLASS_PX);
-      const rawEnd = Math.min(CLASSES.length - 1, Math.ceil((scrollLeft + viewWidth) / FLAT_CLASS_PX));
-      const winStart = Math.max(0, rawStart - 2);
-      const winEnd = Math.min(CLASSES.length - 1, rawEnd + 2);
-
-      document.getElementById("flat-viewport-indicator").textContent =
-        `Menampilkan Kelas #${rawStart + 1} (${CLASSES[rawStart].headerTop}) s.d. #${rawEnd + 1} (${CLASSES[rawEnd].headerTop})`;
-
-      const jumpSel = document.getElementById("flatJumpClassSelect");
-      if (document.activeElement !== jumpSel) jumpSel.value = rawStart;
-
-      if (!force && winStart === flatWinStart && winEnd === flatWinEnd) return;
-      flatWinStart = winStart;
-      flatWinEnd = winEnd;
-
-      const leftPx = winStart * FLAT_CLASS_PX;
-      const rightPx = (CLASSES.length - 1 - winEnd) * FLAT_CLASS_PX;
-      const visClasses = CLASSES.slice(winStart, winEnd + 1);
-
-      const leftTD = leftPx > 0 ? `<td style="width:${leftPx}px;min-width:${leftPx}px;"></td>` : "";
-      const rightTD = rightPx > 0 ? `<td style="width:${rightPx}px;min-width:${rightPx}px;"></td>` : "";
-
-      const subHeaderHTML = visClasses.map(() =>
-        FLAT_SUB_COLS.map((cName, cIdx) => {
-          let color = "text-slate-500";
-          if (cIdx === 0) color = "text-amber-300 font-semibold";
-          else if (cIdx === 1) color = "text-[#38bdf8] font-semibold";
-          else if (cIdx === 5) color = "text-[#10b981] font-bold";
-          return `<td style="width:${FLAT_SUBCOL_PX}px;min-width:${FLAT_SUBCOL_PX}px;" class="py-1.5 px-2 text-right font-mono text-[11px] bg-[#0b1120] border-x border-slate-800/60 ${color}">${cName}</td>`;
-        }).join("")
-      ).join("");
-
-      document.getElementById("flatMatrixTbody").innerHTML = FLAT_ROWS.map(r => {
-        const isChecked = flatSelectedRows.has(r.rowNum);
-        const rowHl = isChecked ? "bg-sky-950/25" : "";
-        const stickyChk = `
-          <td class="fl-st-chk bg-[#0b1120] py-2 px-2 font-mono text-[11px] border-r border-slate-800/90">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none w-full">
-              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleFlatRow(${r.rowNum}, this.checked)"
-                class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
-              <span class="${isChecked ? "text-[#38bdf8] font-bold" : "text-slate-500"}">R${r.rowNum}</span>
-            </label>
-          </td>
-        `;
-
-        if (r.type === "blank") {
-          return `
-            <tr class="h-6 bg-[#0b1120]/70 border-y border-slate-800/40 ${rowHl}">
-              ${stickyChk}
-              <td class="fl-st-a bg-[#0b1120] px-2.5 border-r border-slate-800/60"></td>
-              ${leftTD}<td colspan="${visClasses.length * 7}"></td>${rightTD}
-            </tr>`;
-        }
-
-        if (r.type === "class_header") {
-          const clsCells = visClasses.map(cls => {
-            const startLet = colIndexToLetter(1 + cls.idx * 7);
-            const mStyle = cls.isMaster
-              ? "bg-emerald-950/80 text-emerald-300 border-emerald-600/60"
-              : "bg-[#111827] text-[#38bdf8] border-slate-800";
-            return `
-              <td colspan="7" style="width:${FLAT_CLASS_PX}px;min-width:${FLAT_CLASS_PX}px;"
-                class="py-2 px-3 text-left font-mono text-xs font-bold border-x ${mStyle}">
-                <span class="inline-flex items-center gap-1.5">
-                  <span>${cls.headerTop}</span>
-                  <span class="text-[10px] opacity-60 font-normal">(${startLet})</span>
-                  ${cls.isMaster ? '<span class="px-1.5 py-0.5 rounded bg-[#10b981] text-slate-950 text-[10px] font-extrabold">MASTER (CF)</span>' : ''}
-                </span>
-              </td>`;
-          }).join("");
-
-          return `
-            <tr class="bg-[#0b1120] border-t border-slate-700 border-b border-slate-800 ${rowHl}">
-              ${stickyChk}
-              <td class="fl-st-a bg-[#0b1120] py-2 px-2.5 border-r border-slate-800"></td>
-              ${leftTD}${clsCells}${rightTD}
-            </tr>`;
-        }
-
-        if (r.type === "sub_header") {
-          const badgeCol = r.colA === "FLAT RS" ? "text-[#38bdf8]" : "text-amber-400";
-          return `
-            <tr class="bg-[#0b1120] border-b border-slate-700 ${rowHl}">
-              ${stickyChk}
-              <td class="fl-st-a bg-[#111827] py-1.5 px-2.5 font-mono font-bold text-xs ${badgeCol} border-r border-slate-800">${r.colA}</td>
-              ${leftTD}${subHeaderHTML}${rightTD}
-            </tr>`;
-        }
-
-        // Data rows: R3 (data_rs), R7 (data_dr), R9 (data_r9)
-        const vals7 = getFlatRow7Values(r.type);
-        const dataCells = visClasses.map(cls => {
-          const mBg = cls.isMaster ? "bg-emerald-950/15" : "";
-          return vals7.map((v, sIdx) => {
-            const bClass = sIdx === 0
-              ? "border-l border-l-slate-700 border-r border-r-slate-800/50"
-              : "border-x border-slate-800/50";
-            let style = `text-slate-600 ${mBg}`;
-            if (v > 0) {
-              if (sIdx === 0) style = "text-amber-300 font-bold bg-amber-500/10";
-              else if (sIdx === 1) style = "text-[#38bdf8] font-bold bg-sky-500/10";
-              else if (sIdx === 5) style = "text-[#10b981] font-bold bg-emerald-500/10";
-            }
-            return `<td style="width:${FLAT_SUBCOL_PX}px;min-width:${FLAT_SUBCOL_PX}px;" class="py-2 px-2 text-right font-mono ${bClass} ${style}">${fmt(v)}</td>`;
-          }).join("");
-        }).join("");
-
-        return `
-          <tr class="hover:bg-slate-800/40 border-b border-slate-800/60 transition-colors ${rowHl}">
-            ${stickyChk}
-            <td class="fl-st-a bg-[#111827] py-2 px-2.5 font-mono text-[11px] text-slate-500 border-r border-slate-800"></td>
-            ${leftTD}${dataCells}${rightTD}
-          </tr>`;
-      }).join("");
-    }
-
-    function buildFlatTSVLine(r, includeA) {
-      const prefix = includeA ? [r.colA || ""] : [];
-      if (r.type === "blank") {
-        return [...prefix, ...new Array(308).fill("")].join("\t");
-      }
-      if (r.type === "class_header") {
-        const clsCols = [];
-        CLASSES.forEach(cls => {
-          clsCols.push(cls.headerTop, "", "", "", "", "", "");
-        });
-        return [...prefix, ...clsCols].join("\t");
-      }
-      if (r.type === "sub_header") {
-        const subs = [];
-        for (let c = 0; c < CLASSES.length; c++) subs.push(...FLAT_SUB_COLS);
-        return [...prefix, ...subs].join("\t");
-      }
-      // Data rows
-      const vals7 = getFlatRow7Values(r.type).map(v => Math.round(v));
-      const allVals = [];
-      for (let c = 0; c < CLASSES.length; c++) {
-        allVals.push(...vals7);
-      }
-      return [...prefix, ...allVals].join("\t");
-    }
-
-    function copyFlatSelectedRows() {
-      if (flatSelectedRows.size === 0) {
-        showToast("Pilih/ceklis minimal 1 baris terlebih dahulu!", "bg-amber-500 text-slate-950");
-        return;
-      }
-      const includeA = document.getElementById("flat-chk-include-a").checked;
-      const chosen = FLAT_ROWS.filter(r => flatSelectedRows.has(r.rowNum));
-      const tsv = chosen.map(r => buildFlatTSVLine(r, includeA)).join("\n");
-      const colNote = includeA ? "Col A..KW (309 kolom)" : "Col B..KW (308 kolom)";
-      copyTextToClipboard(tsv, `Sheet Flat: ${chosen.length} baris × ${colNote} tersalin!`);
-    }
-
-    function exportFlatXLSX() {
-      if (typeof XLSX === "undefined") {
-        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "bg-amber-500 text-slate-950");
-        return;
-      }
-      const ws = {};
-      const merges = [];
-      ws["!ref"] = `A1:${colIndexToLetter(308)}9`; // A1:KW9
-
-      // Master KELAS II:14 mulai kolom index 1 + 11*7 = 78 (CA), dan TOTAL di 78 + 5 = 83 (CF)
-      const cfLetter = colIndexToLetter(1 + 11 * 7 + 5); // CF
-
-      FLAT_ROWS.forEach((r, rIdx) => {
-        const excelRow = rIdx + 1;
-        if (r.type === "blank") return;
-
-        if (r.type === "class_header") {
-          CLASSES.forEach((cls, cIdx) => {
-            const base = 1 + cIdx * 7;
-            ws[`${colIndexToLetter(base)}${excelRow}`] = { t: "s", v: cls.headerTop };
-            merges.push({ s: { r: rIdx, c: base }, e: { r: rIdx, c: base + 6 } });
-          });
-          return;
-        }
-
-        if (r.type === "sub_header") {
-          ws[`A${excelRow}`] = { t: "s", v: r.colA };
-          CLASSES.forEach((_, cIdx) => {
-            const base = 1 + cIdx * 7;
-            FLAT_SUB_COLS.forEach((cName, sIdx) => {
-              ws[`${colIndexToLetter(base + sIdx)}${excelRow}`] = { t: "s", v: cName };
-            });
-          });
-          return;
-        }
-
-        const vals7 = getFlatRow7Values(r.type).map(v => Math.round(v));
-        CLASSES.forEach((cls, cIdx) => {
-          const base = 1 + cIdx * 7;
-          for (let s = 0; s < 7; s++) {
-            const addr = `${colIndexToLetter(base + s)}${excelRow}`;
-            const v = vals7[s];
-
-            if (r.type === "data_rs") {
-              if (s === 1) {
-                ws[addr] = { t: "n", v, f: `$${cfLetter}3` };
-              } else if (s === 5) {
-                ws[addr] = cls.isMaster ? { t: "n", v } : { t: "n", v, f: `$${cfLetter}3` };
-              } else {
-                ws[addr] = { t: "n", v: 0 };
-              }
-            } else if (r.type === "data_dr") {
-              if (s === 0) {
-                ws[addr] = { t: "n", v, f: `$${cfLetter}7` };
-              } else if (s === 5) {
-                ws[addr] = cls.isMaster ? { t: "n", v } : { t: "n", v, f: `$${cfLetter}7` };
-              } else {
-                ws[addr] = { t: "n", v: 0 };
-              }
-            } else {
-              ws[addr] = { t: "n", v };
-            }
-          }
-        });
-      });
-
-      ws["!merges"] = merges;
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "flat");
-      XLSX.writeFile(wb, "Tarif_RS_Sheet_Flat.xlsx");
-      showToast("File Tarif_RS_Sheet_Flat.xlsx berhasil diunduh!");
-    }
-
-    // =========================================================================
-    // 5. MENU 3 LOGIC: RWI | RWJ (SHEET 'RWI||RWJ' — 12 BARIS x 309 KOLOM A..KW)
-    // =========================================================================
+    // =====================================================================
+    // 5. MENU 3: RWI | RWJ (1. FULL RS & 2. SHARING)
+    // =====================================================================
     const RWI_SUB_COLS = ["DR", "RS", "JP", "BAHP", "OTHER", "TOTAL", "KSO"];
     const RWI_ROWS = [
-      { rowNum: 1,  type: "class_header", colA: "FULL RS" },
-      { rowNum: 2,  type: "sub_header",   colA: "" },
-      { rowNum: 3,  type: "data_fullrs",  colA: "" },
-      { rowNum: 4,  type: "blank",        colA: "" },
-      { rowNum: 5,  type: "class_header", colA: "SHARING" },
-      { rowNum: 6,  type: "sub_header",   colA: "" },
-      { rowNum: 7,  type: "data_sharing", colA: "Part time pribadi",     sIdx: 0 },
-      { rowNum: 8,  type: "data_sharing", colA: "Part time asuransi",    sIdx: 1 },
-      { rowNum: 9,  type: "data_sharing", colA: "Full time pribadi",     sIdx: 2 },
-      { rowNum: 10, type: "data_sharing", colA: "Full time asuransi",    sIdx: 3 },
-      { rowNum: 11, type: "data_sharing", colA: "Standard new pribadi",  sIdx: 4 },
-      { rowNum: 12, type: "data_sharing", colA: "Standard new asuransi", sIdx: 5 }
+      { rowNum: 1,  type: "class_header", optionIdx: 0, colA: "FULL RS" },
+      { rowNum: 2,  type: "sub_header",   optionIdx: 0, colA: "" },
+      { rowNum: 3,  type: "data_fullrs",  optionIdx: 0, colA: "" },
+      { rowNum: 5,  type: "class_header", optionIdx: 1, colA: "SHARING" },
+      { rowNum: 6,  type: "sub_header",   optionIdx: 1, colA: "" },
+      { rowNum: 7,  type: "data_sharing", optionIdx: 1, colA: "Part time pribadi",     sIdx: 0 },
+      { rowNum: 8,  type: "data_sharing", optionIdx: 1, colA: "Part time asuransi",    sIdx: 1 },
+      { rowNum: 9,  type: "data_sharing", optionIdx: 1, colA: "Full time pribadi",     sIdx: 2 },
+      { rowNum: 10, type: "data_sharing", optionIdx: 1, colA: "Full time asuransi",    sIdx: 3 },
+      { rowNum: 11, type: "data_sharing", optionIdx: 1, colA: "Standard new pribadi",  sIdx: 4 },
+      { rowNum: 12, type: "data_sharing", optionIdx: 1, colA: "Standard new asuransi", sIdx: 5 }
     ];
 
-    // Multiplier per kelas idx 0..43 untuk RWI||RWJ (1.0, 1.2, 1.6, 2.0)
-    // Catatan: KELAS III:16 (idx 12) & ISOLASI CHRISANT KELAS III:114 (idx 38) menggunakan 1.0x pada RWI||RWJ
+    const RWI_EXPORT_ROWS = [
+      { rowNum: 1,  type: "class_header", optionIdx: 0, colA: "FULL RS" },
+      { rowNum: 2,  type: "sub_header",   optionIdx: 0, colA: "" },
+      { rowNum: 3,  type: "data_fullrs",  optionIdx: 0, colA: "" },
+      { rowNum: 4,  type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 5,  type: "class_header", optionIdx: 1, colA: "SHARING" },
+      { rowNum: 6,  type: "sub_header",   optionIdx: 1, colA: "" },
+      { rowNum: 7,  type: "data_sharing", optionIdx: 1, colA: "Part time pribadi",     sIdx: 0 },
+      { rowNum: 8,  type: "data_sharing", optionIdx: 1, colA: "Part time asuransi",    sIdx: 1 },
+      { rowNum: 9,  type: "data_sharing", optionIdx: 1, colA: "Full time pribadi",     sIdx: 2 },
+      { rowNum: 10, type: "data_sharing", optionIdx: 1, colA: "Full time asuransi",    sIdx: 3 },
+      { rowNum: 11, type: "data_sharing", optionIdx: 1, colA: "Standard new pribadi",  sIdx: 4 },
+      { rowNum: 12, type: "data_sharing", optionIdx: 1, colA: "Standard new asuransi", sIdx: 5 }
+    ];
+
     const RWI_CLASS_MULT = [
       1.0, 2.0, 2.0, 1.6, 1.6, 1.6, 2.0, 1.0, 1.6, 1.6,
       1.2, 1.0, 1.0, 1.2, 1.6, 1.6, 1.6, 1.0, 1.0, 1.2,
@@ -1670,114 +1819,77 @@
       1.6, 1.6, 1.2, 1.2
     ];
 
-    const RWI_DR_PCT_RJ    = [0.90, 0.80, 0.825, 0.775, 0.80, 0.75]; // idx 0 (RAWAT JALAN:0)
-    const RWI_DR_PCT_OTHER = [0.95, 0.85, 0.975, 0.905, 0.80, 0.75]; // idx 1..43
+    const RWI_DR_PCT_RJ    = [0.90, 0.80, 0.825, 0.775, 0.80, 0.75];
+    const RWI_DR_PCT_OTHER = [0.95, 0.85, 0.975, 0.905, 0.80, 0.75];
 
-    const RWI_DEFAULTS = {
-      fullRs: 121000,
-      sharingRows: [121000, 121000, 121000, 121000, 121000, 121000]
-    };
+    let rwiActiveOption = 0;
+    let rwiValues = { fullRs: 0, sharingRows: [0, 0, 0, 0, 0, 0] };
+    let rwiSelectedRows = new Set();
 
-    let rwiValues = {
-      fullRs: RWI_DEFAULTS.fullRs,
-      sharingRows: [...RWI_DEFAULTS.sharingRows]
-    };
-    let rwiSelectedRows = new Set(); // UNCHECKED BY DEFAULT (0 rows)
-    let rwiDetailOpen = false;
-
-    const RWI_STICKY_PX = 214; // 74 + 140
+    const RWI_STICKY_PX = 214;
     const RWI_SUBCOL_PX = 76;
-    const RWI_CLASS_PX = 7 * RWI_SUBCOL_PX; // 532px
+    const RWI_CLASS_PX = 7 * RWI_SUBCOL_PX;
     let rwiWinStart = -1;
     let rwiWinEnd = -1;
 
-    function toggleRwiDetailPanel() {
-      rwiDetailOpen = !rwiDetailOpen;
-      const panel = document.getElementById("rwi-detail-panel");
-      const btn = document.getElementById("btn-toggle-rwi-detail");
-      panel.classList.toggle("hidden", !rwiDetailOpen);
-      btn.textContent = rwiDetailOpen ? "Tutup R7–R12 Satuan ▴" : "Atur R7–R12 Satuan ▾";
+    function selectRwiOption(idx) {
+      rwiActiveOption = idx;
+      [0, 1].forEach(i => {
+        const btn = document.getElementById(`rwi-tab-${i}`);
+        if (!btn) return;
+        if (i === idx) btn.classList.add("active");
+        else btn.classList.remove("active");
+      });
+
+      const cardFullRs = document.getElementById("rwi-card-fullrs");
+      const cardSharing = document.getElementById("rwi-card-sharing");
+      if (idx === 0) {
+        if (cardFullRs) cardFullRs.classList.remove("hidden");
+        if (cardSharing) cardSharing.classList.add("hidden");
+      } else {
+        if (cardFullRs) cardFullRs.classList.add("hidden");
+        if (cardSharing) cardSharing.classList.remove("hidden");
+      }
+
+      if (activeMainMenu === "RWIRWJ") {
+        renderRwiViewport(true);
+      }
     }
 
-    function onRwiMasterInputChange(field, rawVal) {
-      const val = parseFloat(rawVal) || 0;
-      if (field === "fullRs") {
-        rwiValues.fullRs = val;
-      } else if (field === "sharingAll") {
+    function onRwiMasterInputChange(field, inputEl) {
+      const val = handleNumericInput(inputEl);
+      if (field === "fullRs") rwiValues.fullRs = val;
+      else if (field === "sharingAll") {
         rwiValues.sharingRows = [val, val, val, val, val, val];
-        [7, 8, 9, 10, 11, 12].forEach(rNum => {
-          document.getElementById(`rwi_r${rNum}`).value = val;
-        });
       }
       renderRwiViewport(true);
     }
 
-    function onRwiRowOverrideChange(rowNum, rawVal) {
-      const val = parseFloat(rawVal) || 0;
-      rwiValues.sharingRows[rowNum - 7] = val;
-      renderRwiViewport(true);
-    }
-
     function resetRwiApp() {
-      rwiValues = {
-        fullRs: RWI_DEFAULTS.fullRs,
-        sharingRows: [...RWI_DEFAULTS.sharingRows]
-      };
+      rwiValues = { fullRs: 0, sharingRows: [0, 0, 0, 0, 0, 0] };
       rwiSelectedRows.clear();
-      document.getElementById("rwi_input_fullrs").value = rwiValues.fullRs;
-      document.getElementById("rwi_input_sharing").value = rwiValues.sharingRows[0];
-      [7, 8, 9, 10, 11, 12].forEach((rNum, i) => {
-        document.getElementById(`rwi_r${rNum}`).value = rwiValues.sharingRows[i];
-      });
-      document.getElementById("rwiRowPresetSelect").value = "NONE";
+      setFormattedInputValue("rwi_input_fullrs", 0);
+      setFormattedInputValue("rwi_input_sharing", 0);
       updateRwiCounter();
       renderRwiViewport(true);
-      showToast("Sheet RWI | RWJ di-reset & pilihan baris dikosongkan (0 baris)", "bg-[#38bdf8] text-slate-950");
-    }
-
-    function initRwiJumpSelect() {
-      const sel = document.getElementById("rwiJumpClassSelect");
-      CLASSES.forEach((c, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `${c.headerTop} (${colIndexToLetter(1 + idx * 7)})`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function rwiJumpToClass(val) {
-      const idx = parseInt(val, 10) || 0;
-      document.getElementById("rwiGridViewport").scrollTo({ left: idx * RWI_CLASS_PX, behavior: "smooth" });
+      showToast("Data RWI | RWJ dikosongkan.", "toast-cyan");
     }
 
     function toggleRwiRow(rowNum, checked) {
       if (checked) rwiSelectedRows.add(rowNum);
       else rwiSelectedRows.delete(rowNum);
-      document.getElementById("rwiRowPresetSelect").value = rwiSelectedRows.size === 0 ? "NONE" : "";
-      updateRwiCounter();
-      renderRwiViewport(true);
-    }
-
-    function applyRwiRowPreset(preset) {
-      if (!preset) return;
-      rwiSelectedRows.clear();
-      if (preset === "ALL") RWI_ROWS.forEach(r => rwiSelectedRows.add(r.rowNum));
-      else if (preset === "FULL_RS") [1, 2, 3].forEach(n => rwiSelectedRows.add(n));
-      else if (preset === "SHARING_ALL") [5, 6, 7, 8, 9, 10, 11, 12].forEach(n => rwiSelectedRows.add(n));
-      else if (preset === "SHARING_DATA") [7, 8, 9, 10, 11, 12].forEach(n => rwiSelectedRows.add(n));
       updateRwiCounter();
       renderRwiViewport(true);
     }
 
     function updateRwiCounter() {
-      document.getElementById("rwi-copy-label").textContent = `Copy ke Excel (${rwiSelectedRows.size} baris)`;
+      const lbl = document.getElementById("rwi-copy-label");
+      if (lbl) lbl.textContent = `Copy ke Excel (${rwiSelectedRows.size} baris)`;
     }
 
     function getRwiRow7Values(rowDef, clsIdx) {
       const mult = RWI_CLASS_MULT[clsIdx];
-
       if (rowDef.type === "data_fullrs") {
-        // Anomali Excel asli: KELAS I:13 (idx 10) & ISOLASI:18 (idx 13) mereferensi $CF7*1.2
         const isCf7Anomaly = (clsIdx === 10 || clsIdx === 13);
         const baseRef = isCf7Anomaly ? rwiValues.sharingRows[0] : rwiValues.fullRs;
         const total = (clsIdx === 11)
@@ -1785,7 +1897,6 @@
           : (mult === 1.0 ? baseRef : ceiling1000(baseRef * mult));
         return [0, total, 0, 0, 0, total, 0];
       }
-
       if (rowDef.type === "data_sharing") {
         const sIdx = rowDef.sIdx;
         const baseRef = rwiValues.sharingRows[sIdx];
@@ -1797,34 +1908,36 @@
         const rs = total - dr;
         return [dr, rs, 0, 0, 0, total, 0];
       }
-
       return [0, 0, 0, 0, 0, 0, 0];
     }
 
     function renderRwiViewport(force = false) {
+      const tbody = document.getElementById("rwiMatrixTbody");
+      if (!tbody) return;
+
+      if (activeMainMenu !== "RWIRWJ") {
+        tbody.innerHTML = "";
+        return;
+      }
+
       const viewport = document.getElementById("rwiGridViewport");
       const track = document.getElementById("rwiVirtualTrack");
+      if (!viewport || !track) return;
       track.style.width = `${RWI_STICKY_PX + CLASSES.length * RWI_CLASS_PX}px`;
 
-      const scrollLeft = viewport.scrollLeft;
+      const scrollLeft = Math.max(0, viewport.scrollLeft || 0);
       const viewWidth = viewport.clientWidth || 1200;
       const rawStart = Math.floor(Math.max(0, scrollLeft - RWI_STICKY_PX) / RWI_CLASS_PX);
       const rawEnd = Math.min(CLASSES.length - 1, Math.ceil((scrollLeft + viewWidth) / RWI_CLASS_PX));
       const winStart = Math.max(0, rawStart - 2);
       const winEnd = Math.min(CLASSES.length - 1, rawEnd + 2);
 
-      document.getElementById("rwi-viewport-indicator").textContent =
-        `Menampilkan Kelas #${rawStart + 1} (${CLASSES[rawStart].headerTop}) s.d. #${rawEnd + 1} (${CLASSES[rawEnd].headerTop})`;
-
-      const jumpSel = document.getElementById("rwiJumpClassSelect");
-      if (document.activeElement !== jumpSel) jumpSel.value = rawStart;
-
       if (!force && winStart === rwiWinStart && winEnd === rwiWinEnd) return;
       rwiWinStart = winStart;
       rwiWinEnd = winEnd;
 
       const leftPx = winStart * RWI_CLASS_PX;
-      const rightPx = (CLASSES.length - 1 - winEnd) * RWI_CLASS_PX;
+      const rightPx = Math.max(0, (CLASSES.length - 1 - winEnd) * RWI_CLASS_PX);
       const visClasses = CLASSES.slice(winStart, winEnd + 1);
 
       const leftTD = leftPx > 0 ? `<td style="width:${leftPx}px;min-width:${leftPx}px;"></td>` : "";
@@ -1832,103 +1945,86 @@
 
       const subHeaderHTML = visClasses.map(() =>
         RWI_SUB_COLS.map((cName, cIdx) => {
-          let color = "text-slate-500";
-          if (cIdx === 0) color = "text-amber-300 font-semibold";
-          else if (cIdx === 1) color = "text-[#38bdf8] font-semibold";
-          else if (cIdx === 5) color = "text-[#10b981] font-bold";
-          return `<td style="width:${RWI_SUBCOL_PX}px;min-width:${RWI_SUBCOL_PX}px;" class="py-1.5 px-2 text-right font-mono text-[11px] bg-[#0b1120] border-x border-slate-800/60 ${color}">${cName}</td>`;
+          let color = "color:#64748b;";
+          if (cIdx === 0) color = "color:#fbbf24;font-weight:600;";
+          else if (cIdx === 1) color = "color:#38bdf8;font-weight:600;";
+          else if (cIdx === 5) color = "color:#10b981;font-weight:700;";
+          return `<td style="width:${RWI_SUBCOL_PX}px;min-width:${RWI_SUBCOL_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);font-size:11px;background:#0b1120;border-left:1px solid #1e293b;border-right:1px solid #1e293b;${color}">${cName}</td>`;
         }).join("")
       ).join("");
 
-      document.getElementById("rwiMatrixTbody").innerHTML = RWI_ROWS.map(r => {
+      const visibleRwiRows = RWI_ROWS.filter(r => r.optionIdx === rwiActiveOption);
+
+      tbody.innerHTML = visibleRwiRows.map(r => {
         const isChecked = rwiSelectedRows.has(r.rowNum);
-        const rowHl = isChecked ? "bg-sky-950/25" : "";
+        const rowHl = isChecked ? "row-selected" : "";
         const stickyChk = `
-          <td style="position:sticky;left:0;z-index:25;width:74px;min-width:74px;max-width:74px;"
-            class="bg-[#0b1120] py-1.5 px-2 font-mono text-[11px] border-r border-slate-800/90">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none w-full">
-              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleRwiRow(${r.rowNum}, this.checked)"
-                class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
-              <span class="${isChecked ? "text-[#38bdf8] font-bold" : "text-slate-500"}">R${r.rowNum}</span>
+          <td class="rw-st-chk cell-chk">
+            <label>
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleRwiRow(${r.rowNum}, this.checked)" />
+              <span class="${isChecked ? "text-cyan font-bold" : "text-dim"}">R${r.rowNum}</span>
             </label>
           </td>
         `;
 
-        if (r.type === "blank") {
-          return `
-            <tr class="h-5 bg-[#0b1120]/70 border-y border-slate-800/40 ${rowHl}">
-              ${stickyChk}
-              <td style="position:sticky;left:74px;z-index:24;width:140px;min-width:140px;max-width:140px;"
-                class="bg-[#0b1120] px-2.5 border-r border-slate-800/60"></td>
-              ${leftTD}<td colspan="${visClasses.length * 7}"></td>${rightTD}
-            </tr>`;
-        }
-
         if (r.type === "class_header") {
-          const badgeCol = r.colA === "FULL RS" ? "text-[#38bdf8]" : "text-[#10b981]";
+          const badgeCol = r.colA === "FULL RS" ? "color:#38bdf8;" : "color:#10b981;";
           const clsCells = visClasses.map(cls => {
             const startLet = colIndexToLetter(1 + cls.idx * 7);
             const mStyle = cls.isMaster
-              ? "bg-emerald-950/80 text-emerald-300 border-emerald-600/60"
-              : "bg-[#111827] text-[#38bdf8] border-slate-800";
+              ? "background:rgba(6,78,59,0.75);color:#6ee7b7;border-color:rgba(16,185,129,0.5);"
+              : "background:#111827;color:#38bdf8;border-color:#1e293b;";
             return `
-              <td colspan="7" style="width:${RWI_CLASS_PX}px;min-width:${RWI_CLASS_PX}px;"
-                class="py-2 px-3 text-left font-mono text-xs font-bold border-x ${mStyle}">
-                <span class="inline-flex items-center gap-1.5">
+              <td colspan="7" style="width:${RWI_CLASS_PX}px;min-width:${RWI_CLASS_PX}px;padding:8px 12px;text-align:left;font-family:var(--font-mono);font-size:12px;font-weight:700;border-left:1px solid;border-right:1px solid;${mStyle}">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
                   <span>${cls.headerTop}</span>
-                  <span class="text-[10px] opacity-60 font-normal">(${startLet})</span>
-                  ${cls.isMaster ? '<span class="px-1.5 py-0.5 rounded bg-[#10b981] text-slate-950 text-[10px] font-extrabold">MASTER (CF)</span>' : ''}
+                  <span style="font-size:10px;opacity:0.65;font-weight:400;">(${startLet})</span>
+                  ${cls.isMaster ? '<span class="badge-master">MASTER (CF)</span>' : ''}
                 </span>
               </td>`;
           }).join("");
 
           return `
-            <tr class="bg-[#0b1120] border-t border-slate-700 border-b border-slate-800 ${rowHl}">
+            <tr style="background:#0b1120;border-top:1px solid #334155;border-bottom:1px solid #1e293b;" class="${rowHl}">
               ${stickyChk}
-              <td style="position:sticky;left:74px;z-index:24;width:140px;min-width:140px;max-width:140px;"
-                class="bg-[#111827] py-2 px-2.5 font-mono font-bold text-xs ${badgeCol} border-r border-slate-800">${r.colA}</td>
+              <td class="rw-st-a" style="background:#111827;padding:8px 10px;font-family:var(--font-mono);font-weight:700;font-size:12px;border-right:1px solid #1e293b;${badgeCol}">${r.colA}</td>
               ${leftTD}${clsCells}${rightTD}
             </tr>`;
         }
 
         if (r.type === "sub_header") {
           return `
-            <tr class="bg-[#0b1120] border-b border-slate-700 ${rowHl}">
+            <tr style="background:#0b1120;border-bottom:1px solid #334155;" class="${rowHl}">
               ${stickyChk}
-              <td style="position:sticky;left:74px;z-index:24;width:140px;min-width:140px;max-width:140px;"
-                class="bg-[#0b1120] py-1.5 px-2.5 border-r border-slate-800"></td>
+              <td class="rw-st-a" style="background:#0b1120;padding:6px 10px;border-right:1px solid #1e293b;"></td>
               ${leftTD}${subHeaderHTML}${rightTD}
             </tr>`;
         }
 
-        // Data rows: R3 (data_fullrs) and R7..R12 (data_sharing)
         const isAsr = r.colA.toLowerCase().includes("asuransi");
         const colAText = r.colA
-          ? `<span class="text-[11px] font-medium ${isAsr ? "text-blue-300" : "text-slate-200"}">${r.colA}</span>`
+          ? `<span style="font-size:11px;font-weight:500;color:${isAsr ? "#93c5fd" : "#e2e8f0"};">${r.colA}</span>`
           : "";
 
         const dataCells = visClasses.map(cls => {
           const vals7 = getRwiRow7Values(r, cls.idx);
-          const mBg = cls.isMaster ? "bg-emerald-950/15" : "";
+          const mBg = cls.isMaster ? "background:rgba(6,78,59,0.16);" : "";
           return vals7.map((v, sIdx) => {
-            const bClass = sIdx === 0
-              ? "border-l border-l-slate-700 border-r border-r-slate-800/50"
-              : "border-x border-slate-800/50";
-            let style = `text-slate-600 ${mBg}`;
+            const bLeft = sIdx === 0 ? "border-left:1px solid #334155;" : "border-left:1px solid rgba(30,41,59,0.55);";
+            let style = `color:#475569;${mBg}`;
             if (v > 0) {
-              if (sIdx === 0) style = "text-amber-300 font-semibold bg-amber-500/10";
-              else if (sIdx === 1) style = "text-[#38bdf8] font-semibold bg-sky-500/10";
-              else if (sIdx === 5) style = "text-[#10b981] font-bold bg-emerald-500/10";
+              if (sIdx === 0) style = "color:#fbbf24;font-weight:600;background:rgba(251,191,36,0.1);";
+              else if (sIdx === 1) style = "color:#38bdf8;font-weight:600;background:rgba(56,189,248,0.1);";
+              else if (sIdx === 5) style = "color:#10b981;font-weight:700;background:rgba(16,185,129,0.1);";
             }
-            return `<td style="width:${RWI_SUBCOL_PX}px;min-width:${RWI_SUBCOL_PX}px;" class="py-1.5 px-2 text-right font-mono ${bClass} ${style}">${fmt(v)}</td>`;
+            return `<td style="width:${RWI_SUBCOL_PX}px;min-width:${RWI_SUBCOL_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);border-right:1px solid rgba(30,41,59,0.55);${bLeft}${style}">${fmt(v)}</td>`;
           }).join("");
         }).join("");
 
         return `
-          <tr class="hover:bg-slate-800/40 border-b border-slate-800/60 transition-colors ${rowHl}">
+          <tr class="row-data ${rowHl}" style="border-bottom:1px solid rgba(30,41,59,0.65);">
             ${stickyChk}
-            <td style="position:sticky;left:74px;z-index:24;width:140px;min-width:140px;max-width:140px;"
-              class="bg-[#111827] py-1.5 px-2.5 border-r border-slate-800">${colAText}</td>
+            <td class="rw-st-a" style="background:#111827;padding:6px 10px;border-right:1px solid #1e293b;">${colAText}</td>
             ${leftTD}${dataCells}${rightTD}
           </tr>`;
       }).join("");
@@ -1936,14 +2032,10 @@
 
     function buildRwiTSVLine(r, includeA) {
       const prefix = includeA ? [r.colA || ""] : [];
-      if (r.type === "blank") {
-        return [...prefix, ...new Array(308).fill("")].join("\t");
-      }
+      if (r.type === "blank") return [...prefix, ...new Array(308).fill("")].join("\t");
       if (r.type === "class_header") {
         const clsCols = [];
-        CLASSES.forEach(cls => {
-          clsCols.push(cls.headerTop, "", "", "", "", "", "");
-        });
+        CLASSES.forEach(cls => clsCols.push(cls.headerTop, "", "", "", "", "", ""));
         return [...prefix, ...clsCols].join("\t");
       }
       if (r.type === "sub_header") {
@@ -1951,43 +2043,38 @@
         for (let c = 0; c < CLASSES.length; c++) subs.push(...RWI_SUB_COLS);
         return [...prefix, ...subs].join("\t");
       }
-      // Data rows (R3, R7..R12)
       const allVals = [];
       for (let c = 0; c < CLASSES.length; c++) {
-        const vals7 = getRwiRow7Values(r, c).map(v => Math.round(v));
-        allVals.push(...vals7);
+        allVals.push(...getRwiRow7Values(r, c).map(v => Math.round(v)));
       }
       return [...prefix, ...allVals].join("\t");
     }
 
     function copyRwiSelectedRows() {
       if (rwiSelectedRows.size === 0) {
-        showToast("Pilih/ceklis minimal 1 baris terlebih dahulu!", "bg-amber-500 text-slate-950");
+        showToast("Ceklis minimal 1 baris di sebelah kiri terlebih dahulu.", "toast-amber");
         return;
       }
       const includeA = document.getElementById("rwi-chk-include-a").checked;
-      const chosen = RWI_ROWS.filter(r => rwiSelectedRows.has(r.rowNum));
+      const chosen = RWI_EXPORT_ROWS.filter(r => rwiSelectedRows.has(r.rowNum));
       const tsv = chosen.map(r => buildRwiTSVLine(r, includeA)).join("\n");
       const colNote = includeA ? "Col A..KW (309 kolom)" : "Col B..KW (308 kolom)";
-      copyTextToClipboard(tsv, `Sheet RWI | RWJ: ${chosen.length} baris × ${colNote} tersalin!`);
+      copyTextToClipboard(tsv, `RWI | RWJ: ${chosen.length} baris × ${colNote} tersalin.`);
     }
 
     function exportRwiXLSX() {
       if (typeof XLSX === "undefined") {
-        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "bg-amber-500 text-slate-950");
+        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "toast-amber");
         return;
       }
       const ws = {};
       const merges = [];
-      ws["!ref"] = `A1:${colIndexToLetter(308)}12`; // A1:KW12
+      ws["!ref"] = `A1:${colIndexToLetter(308)}12`;
+      const cfLetter = colIndexToLetter(1 + 11 * 7 + 5);
 
-      // Master KELAS II:14 mulai kolom index 1 + 11*7 = 78 (CA), TOTAL di 78 + 5 = 83 (CF)
-      const cfLetter = colIndexToLetter(1 + 11 * 7 + 5); // CF
-
-      RWI_ROWS.forEach((r, rIdx) => {
+      RWI_EXPORT_ROWS.forEach((r, rIdx) => {
         const excelRow = rIdx + 1;
         if (r.type === "blank") return;
-
         if (r.type === "class_header") {
           ws[`A${excelRow}`] = { t: "s", v: r.colA };
           CLASSES.forEach((cls, cIdx) => {
@@ -1997,7 +2084,6 @@
           });
           return;
         }
-
         if (r.type === "sub_header") {
           CLASSES.forEach((_, cIdx) => {
             const base = 1 + cIdx * 7;
@@ -2007,10 +2093,7 @@
           });
           return;
         }
-
-        if (r.colA) {
-          ws[`A${excelRow}`] = { t: "s", v: r.colA };
-        }
+        if (r.colA) ws[`A${excelRow}`] = { t: "s", v: r.colA };
 
         CLASSES.forEach((cls, cIdx) => {
           const base = 1 + cIdx * 7;
@@ -2022,43 +2105,24 @@
           for (let s = 0; s < 7; s++) {
             const addr = `${colIndexToLetter(base + s)}${excelRow}`;
             const v = vals7[s];
-
             if (r.type === "data_fullrs") {
-              if (s === 1) {
-                // RS = TOTAL - DR
-                ws[addr] = { t: "n", v, f: `${totCol}3-${drCol}3` };
-              } else if (s === 5) {
-                if (cls.isMaster) {
-                  ws[addr] = { t: "n", v };
-                } else if (cIdx === 10 || cIdx === 13) {
-                  // Anomali Excel asli pada KELAS I:13 & ISOLASI:18
-                  ws[addr] = { t: "n", v, f: `CEILING($${cfLetter}7*1.2,1000)` };
-                } else if (mult === 1.0) {
-                  ws[addr] = { t: "n", v, f: `$${cfLetter}3` };
-                } else {
-                  ws[addr] = { t: "n", v, f: `CEILING($${cfLetter}3*${mult},1000)` };
-                }
-              } else {
-                ws[addr] = { t: "n", v: 0 };
-              }
+              if (s === 1) ws[addr] = { t: "n", v, f: `${totCol}3-${drCol}3` };
+              else if (s === 5) {
+                if (cls.isMaster) ws[addr] = { t: "n", v };
+                else if (cIdx === 10 || cIdx === 13) ws[addr] = { t: "n", v, f: `CEILING($${cfLetter}7*1.2,1000)` };
+                else if (mult === 1.0) ws[addr] = { t: "n", v, f: `$${cfLetter}3` };
+                else ws[addr] = { t: "n", v, f: `CEILING($${cfLetter}3*${mult},1000)` };
+              } else ws[addr] = { t: "n", v: 0 };
             } else if (r.type === "data_sharing") {
               const sIdx = r.sIdx;
               const drPct = (cIdx === 0) ? RWI_DR_PCT_RJ[sIdx] : RWI_DR_PCT_OTHER[sIdx];
-              if (s === 0) {
-                ws[addr] = { t: "n", v, f: `${totCol}${excelRow}*${drPct}` };
-              } else if (s === 1) {
-                ws[addr] = { t: "n", v, f: `${totCol}${excelRow}-${drCol}${excelRow}` };
-              } else if (s === 5) {
-                if (cls.isMaster) {
-                  ws[addr] = { t: "n", v };
-                } else if (mult === 1.0) {
-                  ws[addr] = { t: "n", v, f: `$${cfLetter}${excelRow}` };
-                } else {
-                  ws[addr] = { t: "n", v, f: `CEILING($${cfLetter}${excelRow}*${mult},1000)` };
-                }
-              } else {
-                ws[addr] = { t: "n", v: 0 };
-              }
+              if (s === 0) ws[addr] = { t: "n", v, f: `${totCol}${excelRow}*${drPct}` };
+              else if (s === 1) ws[addr] = { t: "n", v, f: `${totCol}${excelRow}-${drCol}${excelRow}` };
+              else if (s === 5) {
+                if (cls.isMaster) ws[addr] = { t: "n", v };
+                else if (mult === 1.0) ws[addr] = { t: "n", v, f: `$${cfLetter}${excelRow}` };
+                else ws[addr] = { t: "n", v, f: `CEILING($${cfLetter}${excelRow}*${mult},1000)` };
+              } else ws[addr] = { t: "n", v: 0 };
             }
           }
         });
@@ -2068,56 +2132,76 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "RWI||RWJ");
       XLSX.writeFile(wb, "Tarif_RS_Sheet_RWI_RWJ.xlsx");
-      showToast("File Tarif_RS_Sheet_RWI_RWJ.xlsx berhasil diunduh!");
+      showToast("Berkas Tarif_RS_Sheet_RWI_RWJ.xlsx berhasil diunduh.", "toast-emerald");
     }
 
-    // =========================================================================
-    // 6. MENU 4 LOGIC: KONSUL (SHEET 'KONSUL' — 30 BARIS x 309 KOLOM A..KW)
-    // =========================================================================
+    // =====================================================================
+    // 6. MENU 4: KONSUL (1. STANDARD, 2. FULLTIME, 3. STANDARD NEW)
+    // =====================================================================
     const KONSUL_SUB_COLS = ["DR", "RS", "JP", "BAHP", "OTHER", "TOTAL", "KSO"];
     const KONSUL_ROWS = [
-      { rowNum: 1,  type: "blank",        colA: "" },
-      { rowNum: 2,  type: "blank",        colA: "" },
-      { rowNum: 3,  type: "r3_special",   colA: "" },
-      { rowNum: 4,  type: "blank",        colA: "" },
-      { rowNum: 5,  type: "class_header", colA: "STANDAR STANDARD" },
-      { rowNum: 6,  type: "sub_header",   colA: "" },
-      { rowNum: 7,  type: "data_konsul",  colA: "", cIdx: 0, drPctRj: 0.90,  drPctOther: 0.95  },
-      { rowNum: 8,  type: "blank",        colA: "" },
-      { rowNum: 9,  type: "blank",        colA: "" },
-      { rowNum: 10, type: "class_header", colA: "ASURANSI STANDARD" },
-      { rowNum: 11, type: "sub_header",   colA: "" },
-      { rowNum: 12, type: "data_konsul",  colA: "", cIdx: 1, drPctRj: 0.80,  drPctOther: 0.85  },
-      { rowNum: 13, type: "blank",        colA: "" },
-      { rowNum: 14, type: "blank",        colA: "" },
-      { rowNum: 15, type: "class_header", colA: "STANDAR FULLTIME" },
-      { rowNum: 16, type: "sub_header",   colA: "" },
-      { rowNum: 17, type: "data_konsul",  colA: "", cIdx: 2, drPctRj: 0.825, drPctOther: 0.975 },
-      { rowNum: 18, type: "blank",        colA: "" },
-      { rowNum: 19, type: "blank",        colA: "" },
-      { rowNum: 20, type: "class_header", colA: "ASURANSI FULLTIME" },
-      { rowNum: 21, type: "sub_header",   colA: "" },
-      { rowNum: 22, type: "data_konsul",  colA: "", cIdx: 3, drPctRj: 0.775, drPctOther: 0.905 },
-      { rowNum: 23, type: "blank",        colA: "" },
-      { rowNum: 24, type: "blank",        colA: "" },
-      { rowNum: 25, type: "class_header", colA: "STANDARD NEW" },
-      { rowNum: 26, type: "sub_header",   colA: "" },
-      { rowNum: 27, type: "data_konsul",  colA: "", cIdx: 4, drPctRj: 0.80,  drPctOther: 0.80  },
-      { rowNum: 28, type: "blank",        colA: "" },
-      { rowNum: 29, type: "blank",        colA: "" },
-      { rowNum: 30, type: "data_konsul",  colA: "STD NEW ASURANSI", cIdx: 5, drPctRj: 0.75, drPctOther: 0.75 }
+      // Pilihan 0: STANDARD (R5..R12)
+      { rowNum: 5,  type: "class_header", optionIdx: 0, colA: "STANDAR STANDARD" },
+      { rowNum: 6,  type: "sub_header",   optionIdx: 0, colA: "" },
+      { rowNum: 7,  type: "data_konsul",  optionIdx: 0, colA: "", cIdx: 0, drPctRj: 0.90,  drPctOther: 0.95  },
+      { rowNum: 10, type: "class_header", optionIdx: 0, colA: "ASURANSI STANDARD" },
+      { rowNum: 11, type: "sub_header",   optionIdx: 0, colA: "" },
+      { rowNum: 12, type: "data_konsul",  optionIdx: 0, colA: "", cIdx: 1, drPctRj: 0.80,  drPctOther: 0.85  },
+      // Pilihan 1: FULLTIME (R15..R22)
+      { rowNum: 15, type: "class_header", optionIdx: 1, colA: "STANDAR FULLTIME" },
+      { rowNum: 16, type: "sub_header",   optionIdx: 1, colA: "" },
+      { rowNum: 17, type: "data_konsul",  optionIdx: 1, colA: "", cIdx: 2, drPctRj: 0.825, drPctOther: 0.975 },
+      { rowNum: 20, type: "class_header", optionIdx: 1, colA: "ASURANSI FULLTIME" },
+      { rowNum: 21, type: "sub_header",   optionIdx: 1, colA: "" },
+      { rowNum: 22, type: "data_konsul",  optionIdx: 1, colA: "", cIdx: 3, drPctRj: 0.775, drPctOther: 0.905 },
+      // Pilihan 2: STANDARD NEW (R25..R30 termasuk R30)
+      { rowNum: 25, type: "class_header", optionIdx: 2, colA: "STANDARD NEW" },
+      { rowNum: 26, type: "sub_header",   optionIdx: 2, colA: "" },
+      { rowNum: 27, type: "data_konsul",  optionIdx: 2, colA: "", cIdx: 4, drPctRj: 0.80,  drPctOther: 0.80  },
+      { rowNum: 30, type: "data_konsul",  optionIdx: 2, colA: "STD NEW ASURANSI", cIdx: 5, drPctRj: 0.75, drPctOther: 0.75 }
     ];
 
-    const KONSUL_DATA_ROW_NUMS = [7, 12, 17, 22, 27, 30];
-    const KONSUL_DEFAULT_VAL = 16500000;
+    const KONSUL_EXPORT_ROWS = [
+      { rowNum: 1,  type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 2,  type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 3,  type: "r3_special",   optionIdx: -1, colA: "" },
+      { rowNum: 4,  type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 5,  type: "class_header", optionIdx: 0,  colA: "STANDAR STANDARD" },
+      { rowNum: 6,  type: "sub_header",   optionIdx: 0,  colA: "" },
+      { rowNum: 7,  type: "data_konsul",  optionIdx: 0,  colA: "", cIdx: 0, drPctRj: 0.90,  drPctOther: 0.95  },
+      { rowNum: 8,  type: "blank",        optionIdx: 0,  colA: "" },
+      { rowNum: 9,  type: "blank",        optionIdx: 0,  colA: "" },
+      { rowNum: 10, type: "class_header", optionIdx: 0,  colA: "ASURANSI STANDARD" },
+      { rowNum: 11, type: "sub_header",   optionIdx: 0,  colA: "" },
+      { rowNum: 12, type: "data_konsul",  optionIdx: 0,  colA: "", cIdx: 1, drPctRj: 0.80,  drPctOther: 0.85  },
+      { rowNum: 13, type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 14, type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 15, type: "class_header", optionIdx: 1,  colA: "STANDAR FULLTIME" },
+      { rowNum: 16, type: "sub_header",   optionIdx: 1,  colA: "" },
+      { rowNum: 17, type: "data_konsul",  optionIdx: 1,  colA: "", cIdx: 2, drPctRj: 0.825, drPctOther: 0.975 },
+      { rowNum: 18, type: "blank",        optionIdx: 1,  colA: "" },
+      { rowNum: 19, type: "blank",        optionIdx: 1,  colA: "" },
+      { rowNum: 20, type: "class_header", optionIdx: 1,  colA: "ASURANSI FULLTIME" },
+      { rowNum: 21, type: "sub_header",   optionIdx: 1,  colA: "" },
+      { rowNum: 22, type: "data_konsul",  optionIdx: 1,  colA: "", cIdx: 3, drPctRj: 0.775, drPctOther: 0.905 },
+      { rowNum: 23, type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 24, type: "blank",        optionIdx: -1, colA: "" },
+      { rowNum: 25, type: "class_header", optionIdx: 2,  colA: "STANDARD NEW" },
+      { rowNum: 26, type: "sub_header",   optionIdx: 2,  colA: "" },
+      { rowNum: 27, type: "data_konsul",  optionIdx: 2,  colA: "", cIdx: 4, drPctRj: 0.80,  drPctOther: 0.80  },
+      { rowNum: 28, type: "blank",        optionIdx: 2,  colA: "" },
+      { rowNum: 29, type: "blank",        optionIdx: 2,  colA: "" },
+      { rowNum: 30, type: "data_konsul",  optionIdx: 2,  colA: "STD NEW ASURANSI", cIdx: 5, drPctRj: 0.75, drPctOther: 0.75 }
+    ];
 
-    let konsulValues = [16500000, 16500000, 16500000, 16500000, 16500000, 16500000];
-    let konsulSelectedRows = new Set(); // UNCHECKED BY DEFAULT (0 rows)
-    let konsulDetailOpen = false;
+    let konsulActiveOption = 0;
+    let konsulOptionMasterValues = [0, 0, 0];
+    let konsulValues = [0, 0, 0, 0, 0, 0];
+    let konsulSelectedRows = new Set();
 
-    const KONSUL_STICKY_PX = 228; // 74 + 154
+    const KONSUL_STICKY_PX = 236;
     const KONSUL_SUBCOL_PX = 82;
-    const KONSUL_CLASS_PX = 7 * KONSUL_SUBCOL_PX; // 574px
+    const KONSUL_CLASS_PX = 7 * KONSUL_SUBCOL_PX;
     let konsulWinStart = -1;
     let konsulWinEnd = -1;
 
@@ -2128,84 +2212,61 @@
       return CLASSES[clsIdx].headerTop;
     }
 
-    function toggleKonsulDetailPanel() {
-      konsulDetailOpen = !konsulDetailOpen;
-      const panel = document.getElementById("konsul-detail-panel");
-      const btn = document.getElementById("btn-toggle-konsul-detail");
-      panel.classList.toggle("hidden", !konsulDetailOpen);
-      btn.textContent = konsulDetailOpen ? "Tutup R7–R30 Satuan ▴" : "Atur R7–R30 Satuan ▾";
-    }
-
-    function onKonsulMasterInputChange(rawVal) {
-      const val = parseFloat(rawVal) || 0;
-      konsulValues = [val, val, val, val, val, val];
-      KONSUL_DATA_ROW_NUMS.forEach(rNum => {
-        document.getElementById(`konsul_r${rNum}`).value = val;
+    function selectKonsulOption(idx) {
+      konsulActiveOption = idx;
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`konsul-tab-${i}`);
+        if (!btn) return;
+        if (i === idx) btn.classList.add("active");
+        else btn.classList.remove("active");
       });
-      renderKonsulViewport(true);
+
+      const masterLabels = [
+        'Tarif STANDARD <span class="font-mono text-cyan">($CF7 &amp; $CF12)</span>',
+        'Tarif FULLTIME <span class="font-mono text-cyan">($CF17 &amp; $CF22)</span>',
+        'Tarif STANDARD NEW <span class="font-mono text-cyan">($CF27 &amp; $CF30)</span>'
+      ];
+      const lblEl = document.getElementById("konsul-master-label");
+      if (lblEl) lblEl.innerHTML = masterLabels[idx];
+      setFormattedInputValue("konsul_input_block", konsulOptionMasterValues[idx]);
+
+      if (activeMainMenu === "KONSUL") {
+        renderKonsulViewport(true);
+      }
     }
 
-    function onKonsulRowOverrideChange(cIdx, rawVal) {
-      konsulValues[cIdx] = parseFloat(rawVal) || 0;
+    function onKonsulMasterChange(inputEl) {
+      const val = handleNumericInput(inputEl);
+      konsulOptionMasterValues[konsulActiveOption] = val;
+
+      const idxA = konsulActiveOption * 2;
+      const idxB = konsulActiveOption * 2 + 1;
+      konsulValues[idxA] = val;
+      konsulValues[idxB] = val;
+
       renderKonsulViewport(true);
     }
 
     function resetKonsulApp() {
-      konsulValues = [
-        KONSUL_DEFAULT_VAL, KONSUL_DEFAULT_VAL, KONSUL_DEFAULT_VAL,
-        KONSUL_DEFAULT_VAL, KONSUL_DEFAULT_VAL, KONSUL_DEFAULT_VAL
-      ];
+      konsulOptionMasterValues = [0, 0, 0];
+      konsulValues = [0, 0, 0, 0, 0, 0];
       konsulSelectedRows.clear();
-      document.getElementById("konsul_input_all").value = KONSUL_DEFAULT_VAL;
-      KONSUL_DATA_ROW_NUMS.forEach(rNum => {
-        document.getElementById(`konsul_r${rNum}`).value = KONSUL_DEFAULT_VAL;
-      });
-      document.getElementById("konsulRowPresetSelect").value = "NONE";
+      setFormattedInputValue("konsul_input_block", 0);
       updateKonsulCounter();
       renderKonsulViewport(true);
-      showToast("Sheet Konsul di-reset & pilihan baris dikosongkan (0 baris)", "bg-[#38bdf8] text-slate-950");
-    }
-
-    function initKonsulJumpSelect() {
-      const sel = document.getElementById("konsulJumpClassSelect");
-      CLASSES.forEach((c, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `${c.headerTop} (${colIndexToLetter(1 + idx * 7)})`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function konsulJumpToClass(val) {
-      const idx = parseInt(val, 10) || 0;
-      document.getElementById("konsulGridViewport").scrollTo({ left: idx * KONSUL_CLASS_PX, behavior: "smooth" });
+      showToast("Data Konsul dikosongkan.", "toast-cyan");
     }
 
     function toggleKonsulRow(rowNum, checked) {
       if (checked) konsulSelectedRows.add(rowNum);
       else konsulSelectedRows.delete(rowNum);
-      document.getElementById("konsulRowPresetSelect").value = konsulSelectedRows.size === 0 ? "NONE" : "";
-      updateKonsulCounter();
-      renderKonsulViewport(true);
-    }
-
-    function applyKonsulRowPreset(preset) {
-      if (!preset) return;
-      konsulSelectedRows.clear();
-      if (preset === "ALL") KONSUL_ROWS.forEach(r => konsulSelectedRows.add(r.rowNum));
-      else if (preset === "DATA_ONLY") KONSUL_DATA_ROW_NUMS.forEach(n => konsulSelectedRows.add(n));
-      else if (preset === "BLK_STD_STD") [5, 6, 7].forEach(n => konsulSelectedRows.add(n));
-      else if (preset === "BLK_ASR_STD") [10, 11, 12].forEach(n => konsulSelectedRows.add(n));
-      else if (preset === "BLK_STD_FT") [15, 16, 17].forEach(n => konsulSelectedRows.add(n));
-      else if (preset === "BLK_ASR_FT") [20, 21, 22].forEach(n => konsulSelectedRows.add(n));
-      else if (preset === "BLK_STD_NEW") [25, 26, 27].forEach(n => konsulSelectedRows.add(n));
-      else if (preset === "ROW_R30") konsulSelectedRows.add(30);
       updateKonsulCounter();
       renderKonsulViewport(true);
     }
 
     function updateKonsulCounter() {
-      document.getElementById("konsul-copy-label").textContent = `Copy ke Excel (${konsulSelectedRows.size} baris)`;
+      const lbl = document.getElementById("konsul-copy-label");
+      if (lbl) lbl.textContent = `Copy ke Excel (${konsulSelectedRows.size} baris)`;
     }
 
     function getKonsulRow7Values(rowDef, clsIdx) {
@@ -2217,29 +2278,32 @@
     }
 
     function renderKonsulViewport(force = false) {
+      const tbody = document.getElementById("konsulMatrixTbody");
+      if (!tbody) return;
+
+      if (activeMainMenu !== "KONSUL") {
+        tbody.innerHTML = "";
+        return;
+      }
+
       const viewport = document.getElementById("konsulGridViewport");
       const track = document.getElementById("konsulVirtualTrack");
+      if (!viewport || !track) return;
       track.style.width = `${KONSUL_STICKY_PX + CLASSES.length * KONSUL_CLASS_PX}px`;
 
-      const scrollLeft = viewport.scrollLeft;
+      const scrollLeft = Math.max(0, viewport.scrollLeft || 0);
       const viewWidth = viewport.clientWidth || 1200;
       const rawStart = Math.floor(Math.max(0, scrollLeft - KONSUL_STICKY_PX) / KONSUL_CLASS_PX);
       const rawEnd = Math.min(CLASSES.length - 1, Math.ceil((scrollLeft + viewWidth) / KONSUL_CLASS_PX));
       const winStart = Math.max(0, rawStart - 2);
       const winEnd = Math.min(CLASSES.length - 1, rawEnd + 2);
 
-      document.getElementById("konsul-viewport-indicator").textContent =
-        `Menampilkan Kelas #${rawStart + 1} (${CLASSES[rawStart].headerTop}) s.d. #${rawEnd + 1} (${CLASSES[rawEnd].headerTop})`;
-
-      const jumpSel = document.getElementById("konsulJumpClassSelect");
-      if (document.activeElement !== jumpSel) jumpSel.value = rawStart;
-
       if (!force && winStart === konsulWinStart && winEnd === konsulWinEnd) return;
       konsulWinStart = winStart;
       konsulWinEnd = winEnd;
 
       const leftPx = winStart * KONSUL_CLASS_PX;
-      const rightPx = (CLASSES.length - 1 - winEnd) * KONSUL_CLASS_PX;
+      const rightPx = Math.max(0, (CLASSES.length - 1 - winEnd) * KONSUL_CLASS_PX);
       const visClasses = CLASSES.slice(winStart, winEnd + 1);
 
       const leftTD = leftPx > 0 ? `<td style="width:${leftPx}px;min-width:${leftPx}px;"></td>` : "";
@@ -2247,124 +2311,84 @@
 
       const subHeaderHTML = visClasses.map(() =>
         KONSUL_SUB_COLS.map((cName, cIdx) => {
-          let color = "text-slate-500";
-          if (cIdx === 0) color = "text-amber-300 font-semibold";
-          else if (cIdx === 1) color = "text-[#38bdf8] font-semibold";
-          else if (cIdx === 5) color = "text-[#10b981] font-bold";
-          return `<td style="width:${KONSUL_SUBCOL_PX}px;min-width:${KONSUL_SUBCOL_PX}px;" class="py-1.5 px-2 text-right font-mono text-[11px] bg-[#0b1120] border-x border-slate-800/60 ${color}">${cName}</td>`;
+          let color = "color:#64748b;";
+          if (cIdx === 0) color = "color:#fbbf24;font-weight:600;";
+          else if (cIdx === 1) color = "color:#38bdf8;font-weight:600;";
+          else if (cIdx === 5) color = "color:#10b981;font-weight:700;";
+          return `<td style="width:${KONSUL_SUBCOL_PX}px;min-width:${KONSUL_SUBCOL_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);font-size:11px;background:#0b1120;border-left:1px solid #1e293b;border-right:1px solid #1e293b;${color}">${cName}</td>`;
         }).join("")
       ).join("");
 
-      document.getElementById("konsulMatrixTbody").innerHTML = KONSUL_ROWS.map(r => {
+      const visibleKonsulRows = KONSUL_ROWS.filter(r => r.optionIdx === konsulActiveOption && r.type !== "blank");
+
+      tbody.innerHTML = visibleKonsulRows.map(r => {
         const isChecked = konsulSelectedRows.has(r.rowNum);
-        const rowHl = isChecked ? "bg-sky-950/25" : "";
+        const rowHl = isChecked ? "row-selected" : "";
         const stickyChk = `
-          <td style="position:sticky;left:0;z-index:25;width:74px;min-width:74px;max-width:74px;"
-            class="bg-[#0b1120] py-1.5 px-2 font-mono text-[11px] border-r border-slate-800/90">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none w-full">
-              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleKonsulRow(${r.rowNum}, this.checked)"
-                class="w-3.5 h-3.5 rounded accent-[#38bdf8] cursor-pointer" />
-              <span class="${isChecked ? "text-[#38bdf8] font-bold" : "text-slate-500"}">R${r.rowNum}</span>
+          <td class="ko-st-chk cell-chk">
+            <label>
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleKonsulRow(${r.rowNum}, this.checked)" />
+              <span class="${isChecked ? "text-cyan font-bold" : "text-dim"}">R${r.rowNum}</span>
             </label>
           </td>
         `;
-
-        if (r.type === "blank") {
-          return `
-            <tr class="h-5 bg-[#0b1120]/70 border-y border-slate-800/40 ${rowHl}">
-              ${stickyChk}
-              <td style="position:sticky;left:74px;z-index:24;width:154px;min-width:154px;max-width:154px;"
-                class="bg-[#0b1120] px-2.5 border-r border-slate-800/60"></td>
-              ${leftTD}<td colspan="${visClasses.length * 7}"></td>${rightTD}
-            </tr>`;
-        }
-
-        if (r.type === "r3_special") {
-          const clsCells = visClasses.map(cls => {
-            const lbl = getKonsulR3Header(cls.idx);
-            const startLet = colIndexToLetter(1 + cls.idx * 7);
-            const mStyle = cls.isMaster
-              ? "bg-emerald-950/80 text-emerald-300 border-emerald-600/60"
-              : (lbl ? "bg-[#111827] text-slate-300 border-slate-800" : "bg-[#0b1120] text-slate-600 border-slate-800/60");
-            return `
-              <td colspan="7" style="width:${KONSUL_CLASS_PX}px;min-width:${KONSUL_CLASS_PX}px;"
-                class="py-1.5 px-3 text-left font-mono text-xs font-bold border-x ${mStyle}">
-                ${lbl ? `<span>${lbl} <span class="text-[10px] opacity-60 font-normal">(${startLet})</span></span>` : '<span class="text-[10px] opacity-40">(kosong di R3)</span>'}
-              </td>`;
-          }).join("");
-
-          return `
-            <tr class="bg-[#0b1120] border-t border-slate-700 border-b border-slate-800 ${rowHl}">
-              ${stickyChk}
-              <td style="position:sticky;left:74px;z-index:24;width:154px;min-width:154px;max-width:154px;"
-                class="bg-[#0b1120] py-1.5 px-2.5 font-mono text-[10px] text-slate-500 border-r border-slate-800"></td>
-              ${leftTD}${clsCells}${rightTD}
-            </tr>`;
-        }
 
         if (r.type === "class_header") {
           const clsCells = visClasses.map(cls => {
             const startLet = colIndexToLetter(1 + cls.idx * 7);
             const mStyle = cls.isMaster
-              ? "bg-emerald-950/80 text-emerald-300 border-emerald-600/60"
-              : "bg-[#111827] text-[#38bdf8] border-slate-800";
+              ? "background:rgba(6,78,59,0.75);color:#6ee7b7;border-color:rgba(16,185,129,0.5);"
+              : "background:#111827;color:#38bdf8;border-color:#1e293b;";
             return `
-              <td colspan="7" style="width:${KONSUL_CLASS_PX}px;min-width:${KONSUL_CLASS_PX}px;"
-                class="py-2 px-3 text-left font-mono text-xs font-bold border-x ${mStyle}">
-                <span class="inline-flex items-center gap-1.5">
+              <td colspan="7" style="width:${KONSUL_CLASS_PX}px;min-width:${KONSUL_CLASS_PX}px;padding:8px 12px;text-align:left;font-family:var(--font-mono);font-size:12px;font-weight:700;border-left:1px solid;border-right:1px solid;${mStyle}">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
                   <span>${cls.headerTop}</span>
-                  <span class="text-[10px] opacity-60 font-normal">(${startLet})</span>
-                  ${cls.isMaster ? '<span class="px-1.5 py-0.5 rounded bg-[#10b981] text-slate-950 text-[10px] font-extrabold">MASTER (CF)</span>' : ''}
+                  <span style="font-size:10px;opacity:0.65;font-weight:400;">(${startLet})</span>
+                  ${cls.isMaster ? '<span class="badge-master">MASTER (CF)</span>' : ''}
                 </span>
               </td>`;
           }).join("");
 
           return `
-            <tr class="bg-[#0b1120] border-t border-slate-700 border-b border-slate-800 ${rowHl}">
+            <tr style="background:#0b1120;border-top:1px solid #334155;border-bottom:1px solid #1e293b;" class="${rowHl}">
               ${stickyChk}
-              <td style="position:sticky;left:74px;z-index:24;width:154px;min-width:154px;max-width:154px;"
-                class="bg-[#111827] py-2 px-2.5 font-mono font-bold text-[11px] text-[#38bdf8] border-r border-slate-800">${r.colA}</td>
+              <td class="ko-st-a" style="background:#111827;padding:8px 10px;font-family:var(--font-mono);font-weight:700;font-size:11px;color:#38bdf8;border-right:1px solid #1e293b;">${r.colA}</td>
               ${leftTD}${clsCells}${rightTD}
             </tr>`;
         }
 
         if (r.type === "sub_header") {
           return `
-            <tr class="bg-[#0b1120] border-b border-slate-700 ${rowHl}">
+            <tr style="background:#0b1120;border-bottom:1px solid #334155;" class="${rowHl}">
               ${stickyChk}
-              <td style="position:sticky;left:74px;z-index:24;width:154px;min-width:154px;max-width:154px;"
-                class="bg-[#0b1120] py-1.5 px-2.5 border-r border-slate-800"></td>
+              <td class="ko-st-a" style="background:#0b1120;padding:6px 10px;border-right:1px solid #1e293b;"></td>
               ${leftTD}${subHeaderHTML}${rightTD}
             </tr>`;
         }
 
-        // Data rows: R7, R12, R17, R22, R27, R30
         const colAText = r.colA
-          ? `<span class="font-mono font-bold text-[11px] text-amber-300">${r.colA}</span>`
+          ? `<span class="font-mono font-bold text-amber" style="font-size:11px;">${r.colA}</span>`
           : "";
 
         const dataCells = visClasses.map(cls => {
           const vals7 = getKonsulRow7Values(r, cls.idx);
-          const mBg = cls.isMaster ? "bg-emerald-950/15" : "";
+          const mBg = cls.isMaster ? "background:rgba(6,78,59,0.16);" : "";
           return vals7.map((v, sIdx) => {
-            const bClass = sIdx === 0
-              ? "border-l border-l-slate-700 border-r border-r-slate-800/50"
-              : "border-x border-slate-800/50";
-            let style = `text-slate-600 ${mBg}`;
+            const bLeft = sIdx === 0 ? "border-left:1px solid #334155;" : "border-left:1px solid rgba(30,41,59,0.55);";
+            let style = `color:#475569;${mBg}`;
             if (v > 0) {
-              if (sIdx === 0) style = "text-amber-300 font-semibold bg-amber-500/10";
-              else if (sIdx === 1) style = "text-[#38bdf8] font-semibold bg-sky-500/10";
-              else if (sIdx === 5) style = "text-[#10b981] font-bold bg-emerald-500/10";
+              if (sIdx === 0) style = "color:#fbbf24;font-weight:600;background:rgba(251,191,36,0.1);";
+              else if (sIdx === 1) style = "color:#38bdf8;font-weight:600;background:rgba(56,189,248,0.1);";
+              else if (sIdx === 5) style = "color:#10b981;font-weight:700;background:rgba(16,185,129,0.1);";
             }
-            return `<td style="width:${KONSUL_SUBCOL_PX}px;min-width:${KONSUL_SUBCOL_PX}px;" class="py-1.5 px-2 text-right font-mono ${bClass} ${style}">${fmt(v)}</td>`;
+            return `<td style="width:${KONSUL_SUBCOL_PX}px;min-width:${KONSUL_SUBCOL_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);border-right:1px solid rgba(30,41,59,0.55);${bLeft}${style}">${fmt(v)}</td>`;
           }).join("");
         }).join("");
 
         return `
-          <tr class="hover:bg-slate-800/40 border-b border-slate-800/60 transition-colors ${rowHl}">
+          <tr class="row-data ${rowHl}" style="border-bottom:1px solid rgba(30,41,59,0.65);">
             ${stickyChk}
-            <td style="position:sticky;left:74px;z-index:24;width:154px;min-width:154px;max-width:154px;"
-              class="bg-[#111827] py-1.5 px-2.5 border-r border-slate-800">${colAText}</td>
+            <td class="ko-st-a" style="background:#111827;padding:6px 10px;border-right:1px solid #1e293b;">${colAText}</td>
             ${leftTD}${dataCells}${rightTD}
           </tr>`;
       }).join("");
@@ -2372,21 +2396,15 @@
 
     function buildKonsulTSVLine(r, includeA) {
       const prefix = includeA ? [r.colA || ""] : [];
-      if (r.type === "blank") {
-        return [...prefix, ...new Array(308).fill("")].join("\t");
-      }
+      if (r.type === "blank") return [...prefix, ...new Array(308).fill("")].join("\t");
       if (r.type === "r3_special") {
         const clsCols = [];
-        CLASSES.forEach((_, idx) => {
-          clsCols.push(getKonsulR3Header(idx), "", "", "", "", "", "");
-        });
+        CLASSES.forEach((_, idx) => clsCols.push(getKonsulR3Header(idx), "", "", "", "", "", ""));
         return [...prefix, ...clsCols].join("\t");
       }
       if (r.type === "class_header") {
         const clsCols = [];
-        CLASSES.forEach(cls => {
-          clsCols.push(cls.headerTop, "", "", "", "", "", "");
-        });
+        CLASSES.forEach(cls => clsCols.push(cls.headerTop, "", "", "", "", "", ""));
         return [...prefix, ...clsCols].join("\t");
       }
       if (r.type === "sub_header") {
@@ -2394,43 +2412,38 @@
         for (let c = 0; c < CLASSES.length; c++) subs.push(...KONSUL_SUB_COLS);
         return [...prefix, ...subs].join("\t");
       }
-      // Data rows: R7, R12, R17, R22, R27, R30
       const allVals = [];
       for (let c = 0; c < CLASSES.length; c++) {
-        const vals7 = getKonsulRow7Values(r, c).map(v => Math.round(v));
-        allVals.push(...vals7);
+        allVals.push(...getKonsulRow7Values(r, c).map(v => Math.round(v)));
       }
       return [...prefix, ...allVals].join("\t");
     }
 
     function copyKonsulSelectedRows() {
       if (konsulSelectedRows.size === 0) {
-        showToast("Pilih/ceklis minimal 1 baris terlebih dahulu!", "bg-amber-500 text-slate-950");
+        showToast("Ceklis minimal 1 baris di sebelah kiri terlebih dahulu.", "toast-amber");
         return;
       }
       const includeA = document.getElementById("konsul-chk-include-a").checked;
-      const chosen = KONSUL_ROWS.filter(r => konsulSelectedRows.has(r.rowNum));
+      const chosen = KONSUL_EXPORT_ROWS.filter(r => konsulSelectedRows.has(r.rowNum));
       const tsv = chosen.map(r => buildKonsulTSVLine(r, includeA)).join("\n");
       const colNote = includeA ? "Col A..KW (309 kolom)" : "Col B..KW (308 kolom)";
-      copyTextToClipboard(tsv, `Sheet Konsul: ${chosen.length} baris × ${colNote} tersalin!`);
+      copyTextToClipboard(tsv, `Konsul: ${chosen.length} baris × ${colNote} tersalin.`);
     }
 
     function exportKonsulXLSX() {
       if (typeof XLSX === "undefined") {
-        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "bg-amber-500 text-slate-950");
+        showToast("Library Excel sedang dimuat, coba sesaat lagi.", "toast-amber");
         return;
       }
       const ws = {};
       const merges = [];
-      ws["!ref"] = `A1:${colIndexToLetter(308)}30`; // A1:KW30
+      ws["!ref"] = `A1:${colIndexToLetter(308)}30`;
+      const cfLetter = colIndexToLetter(1 + 11 * 7 + 5);
 
-      // Master KELAS II:14 mulai kolom index 1 + 11*7 = 78 (CA), TOTAL di 78 + 5 = 83 (CF)
-      const cfLetter = colIndexToLetter(1 + 11 * 7 + 5); // CF
-
-      KONSUL_ROWS.forEach((r, rIdx) => {
+      KONSUL_EXPORT_ROWS.forEach((r, rIdx) => {
         const excelRow = rIdx + 1;
         if (r.type === "blank") return;
-
         if (r.type === "r3_special") {
           for (let cIdx = 0; cIdx <= 38; cIdx++) {
             const base = 1 + cIdx * 7;
@@ -2439,7 +2452,6 @@
           }
           return;
         }
-
         if (r.type === "class_header") {
           ws[`A${excelRow}`] = { t: "s", v: r.colA };
           CLASSES.forEach((cls, cIdx) => {
@@ -2449,7 +2461,6 @@
           });
           return;
         }
-
         if (r.type === "sub_header") {
           CLASSES.forEach((_, cIdx) => {
             const base = 1 + cIdx * 7;
@@ -2459,11 +2470,7 @@
           });
           return;
         }
-
-        // Data rows: R7, R12, R17, R22, R27, R30
-        if (r.colA) {
-          ws[`A${excelRow}`] = { t: "s", v: r.colA };
-        }
+        if (r.colA) ws[`A${excelRow}`] = { t: "s", v: r.colA };
 
         CLASSES.forEach((cls, cIdx) => {
           const base = 1 + cIdx * 7;
@@ -2475,20 +2482,12 @@
           for (let s = 0; s < 7; s++) {
             const addr = `${colIndexToLetter(base + s)}${excelRow}`;
             const v = vals7[s];
-
-            if (s === 0) {
-              ws[addr] = { t: "n", v, f: `${totCol}${excelRow}*${drPct}` };
-            } else if (s === 1) {
-              ws[addr] = { t: "n", v, f: `${totCol}${excelRow}-${drCol}${excelRow}` };
-            } else if (s === 5) {
-              if (cls.isMaster) {
-                ws[addr] = { t: "n", v };
-              } else {
-                ws[addr] = { t: "n", v, f: `$${cfLetter}${excelRow}` };
-              }
-            } else {
-              ws[addr] = { t: "n", v: 0 };
-            }
+            if (s === 0) ws[addr] = { t: "n", v, f: `${totCol}${excelRow}*${drPct}` };
+            else if (s === 1) ws[addr] = { t: "n", v, f: `${totCol}${excelRow}-${drCol}${excelRow}` };
+            else if (s === 5) {
+              if (cls.isMaster) ws[addr] = { t: "n", v };
+              else ws[addr] = { t: "n", v, f: `$${cfLetter}${excelRow}` };
+            } else ws[addr] = { t: "n", v: 0 };
           }
         });
       });
@@ -2497,12 +2496,12 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "KONSUL");
       XLSX.writeFile(wb, "Tarif_RS_Sheet_KONSUL.xlsx");
-      showToast("File Tarif_RS_Sheet_KONSUL.xlsx berhasil diunduh!");
+      showToast("Berkas Tarif_RS_Sheet_KONSUL.xlsx berhasil diunduh.", "toast-emerald");
     }
 
-    // =========================================================================
-    // 7. INITIALIZATION & SCROLL LISTENERS
-    // =========================================================================
+    // =====================================================================
+    // 7. INISIALISASI APLIKASI
+    // =====================================================================
     document.getElementById("opGridViewport").addEventListener("scroll", () => renderOpViewport(false));
     document.getElementById("flatGridViewport").addEventListener("scroll", () => renderFlatViewport(false));
     document.getElementById("rwiGridViewport").addEventListener("scroll", () => renderRwiViewport(false));
@@ -2510,32 +2509,18 @@
 
     window.addEventListener("resize", () => {
       if (activeMainMenu === "OPERASI") renderOpViewport(true);
-      else if (activeMainMenu === "FLAT") renderFlatViewport(true);
+      else if (activeMainMenu === "FLAT") scheduleFlatRender(true);
       else if (activeMainMenu === "RWIRWJ") renderRwiViewport(true);
-      else renderKonsulViewport(true);
+      else if (activeMainMenu === "KONSUL") renderKonsulViewport(true);
     });
 
-    // Init Template Operasi
-    selectOpBlock(0);
-    initOpJumpSelect();
-    updateOpCounter();
     rebuildOpCache();
-    renderOpViewport(true);
-
-    // Init Flat
-    initFlatJumpSelect();
+    selectFlatOption(0);
     updateFlatCounter();
-    renderFlatViewport(true);
-
-    // Init RWI | RWJ
-    initRwiJumpSelect();
+    updateOpCounter();
     updateRwiCounter();
-    renderRwiViewport(true);
-
-    // Init Konsul
-    initKonsulJumpSelect();
     updateKonsulCounter();
-    renderKonsulViewport(true);
+    switchMainMenu("FLAT");
   </script>
 </body>
 </html>
