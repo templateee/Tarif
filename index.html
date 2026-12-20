@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Template Tarif</title>
-  <!-- Library SheetJS untuk ekspor berkas Excel (.xlsx) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* ===================================================================== */
     /* RESET & VARIABEL TEMA (DEFAULT DARK MODE)                             */
@@ -39,7 +38,7 @@
       --master-hdr-bg: rgba(6, 78, 59, 0.72);
       --master-hdr-text: #6ee7b7;
       --master-cell-bg: rgba(6, 78, 59, 0.14);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 
@@ -80,7 +79,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 9px; }
     ::-webkit-scrollbar-track { background: var(--bg-base); }
     ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 5px; }
@@ -90,17 +88,6 @@
     .flex { display: flex !important; }
     .flex-col { flex-direction: column; }
     .flex-1 { flex: 1 1 0%; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .font-mono { font-family: var(--font-mono); }
-
-    svg.icon-sm {
-      width: 14px;
-      height: 14px;
-      min-width: 14px;
-      min-height: 14px;
-      display: inline-block;
-      vertical-align: middle;
-    }
 
     /* Notifikasi Toast */
     #toast-container {
@@ -148,16 +135,16 @@
       justify-content: space-between;
       gap: 10px;
     }
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
     .brand-title {
       font-size: 15px;
       font-weight: 800;
       color: var(--text-main);
       letter-spacing: -0.01em;
-    }
-    .brand-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
     }
     .nav-center {
       flex: 1 1 auto;
@@ -166,7 +153,6 @@
       min-width: 0;
     }
 
-    /* Tab Menu Utama */
     .menu-tabs {
       display: inline-flex;
       flex-wrap: wrap;
@@ -201,12 +187,11 @@
       color: #ffffff;
     }
 
-    /* Tombol Toggle Tema */
     .theme-toggle-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 10px;
       border: 1px solid var(--border-light);
       background-color: var(--bg-base);
@@ -221,12 +206,8 @@
       border-color: var(--cyan);
       color: var(--cyan);
     }
-    [data-theme="light"] .theme-toggle-btn:hover {
-      border-color: #0891b2;
-      color: #0891b2;
-    }
 
-    /* Strip Kontrol Input & Aksi */
+    /* Strip Kontrol */
     .control-strip {
       background-color: var(--bg-panel);
       border-bottom: 1px solid var(--border-main);
@@ -248,7 +229,6 @@
       gap: 8px;
     }
 
-    /* Sub-tab Pills */
     .option-pills {
       display: inline-flex;
       flex-wrap: wrap;
@@ -280,7 +260,7 @@
       color: #ffffff;
     }
 
-    /* Kartu Input Angka Berwarna Pembeda */
+    /* Kartu Input Tarif Berwarna */
     .input-card {
       display: flex;
       align-items: center;
@@ -314,91 +294,38 @@
       font-weight: 500;
     }
 
-    /* Tema Input: Cyan */
     .input-card.theme-cyan {
       background-color: rgba(56, 189, 248, 0.10);
       border-color: rgba(56, 189, 248, 0.55);
     }
     .input-card.theme-cyan label { color: #38bdf8; }
-    .input-card.theme-cyan:focus-within {
-      background-color: rgba(56, 189, 248, 0.16);
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
-    }
-    [data-theme="light"] .input-card.theme-cyan {
-      background-color: #e3f2f6;
-      border-color: #2b8ca3;
-    }
+    [data-theme="light"] .input-card.theme-cyan { background-color: #e3f2f6; border-color: #2b8ca3; }
     [data-theme="light"] .input-card.theme-cyan label { color: #1b6f84; }
-    [data-theme="light"] .input-card.theme-cyan:focus-within {
-      background-color: #d6ebf1;
-      box-shadow: 0 0 0 3px rgba(43, 140, 163, 0.18);
-    }
 
-    /* Tema Input: Amber */
     .input-card.theme-amber {
       background-color: rgba(251, 191, 36, 0.10);
       border-color: rgba(251, 191, 36, 0.55);
     }
     .input-card.theme-amber label { color: #fbbf24; }
-    .input-card.theme-amber:focus-within {
-      background-color: rgba(251, 191, 36, 0.16);
-      border-color: #fbbf24;
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22);
-    }
-    [data-theme="light"] .input-card.theme-amber {
-      background-color: #f4efe0;
-      border-color: #b7791f;
-    }
+    [data-theme="light"] .input-card.theme-amber { background-color: #f4efe0; border-color: #b7791f; }
     [data-theme="light"] .input-card.theme-amber label { color: #925f16; }
-    [data-theme="light"] .input-card.theme-amber:focus-within {
-      background-color: #efe6cd;
-      box-shadow: 0 0 0 3px rgba(183, 121, 31, 0.18);
-    }
 
-    /* Tema Input: Emerald */
     .input-card.theme-emerald {
       background-color: rgba(16, 185, 129, 0.10);
       border-color: rgba(16, 185, 129, 0.55);
     }
     .input-card.theme-emerald label { color: #10b981; }
-    .input-card.theme-emerald:focus-within {
-      background-color: rgba(16, 185, 129, 0.16);
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-    }
-    [data-theme="light"] .input-card.theme-emerald {
-      background-color: #e2f1ea;
-      border-color: #2f855a;
-    }
+    [data-theme="light"] .input-card.theme-emerald { background-color: #e2f1ea; border-color: #2f855a; }
     [data-theme="light"] .input-card.theme-emerald label { color: #226645; }
-    [data-theme="light"] .input-card.theme-emerald:focus-within {
-      background-color: #d4e9df;
-      box-shadow: 0 0 0 3px rgba(47, 133, 90, 0.18);
-    }
 
-    /* Tema Input: Indigo / Violet */
     .input-card.theme-indigo {
       background-color: rgba(129, 140, 248, 0.12);
       border-color: rgba(129, 140, 248, 0.60);
     }
     .input-card.theme-indigo label { color: #818cf8; }
-    .input-card.theme-indigo:focus-within {
-      background-color: rgba(129, 140, 248, 0.18);
-      border-color: #818cf8;
-      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.24);
-    }
-    [data-theme="light"] .input-card.theme-indigo {
-      background-color: #e6e9f5;
-      border-color: #5358b8;
-    }
+    [data-theme="light"] .input-card.theme-indigo { background-color: #e6e9f5; border-color: #5358b8; }
     [data-theme="light"] .input-card.theme-indigo label { color: #404496; }
-    [data-theme="light"] .input-card.theme-indigo:focus-within {
-      background-color: #dce0f0;
-      box-shadow: 0 0 0 3px rgba(83, 88, 184, 0.18);
-    }
 
-    /* Dropdown Profil */
     .select-mini {
       padding: 7px 10px;
       border-radius: 9px;
@@ -410,12 +337,7 @@
       outline: none;
       cursor: pointer;
     }
-    .select-mini:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-    }
 
-    /* Tombol Aksi */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -430,30 +352,11 @@
       transition: all 0.15s ease;
       white-space: nowrap;
     }
-    .btn-dark {
-      background-color: var(--bg-hover);
-      border-color: var(--border-light);
-      color: var(--text-main);
-    }
-    .btn-dark:hover { opacity: 0.9; }
-    .btn-add {
-      background-color: var(--indigo);
-      color: #020617;
-    }
-    .btn-add:hover { filter: brightness(1.08); }
+    .btn-dark { background-color: var(--bg-hover); border-color: var(--border-light); color: var(--text-main); }
+    .btn-add { background-color: var(--indigo); color: #020617; }
     [data-theme="light"] .btn-add { background-color: #4f46e5; color: #ffffff; }
-    .btn-cyan {
-      background-color: var(--cyan);
-      color: #020617;
-    }
-    .btn-cyan:hover { filter: brightness(1.08); }
+    .btn-cyan { background-color: var(--cyan); color: #020617; }
     [data-theme="light"] .btn-cyan { background-color: #0891b2; color: #ffffff; }
-    .btn-emerald {
-      background-color: var(--emerald);
-      color: #020617;
-    }
-    .btn-emerald:hover { filter: brightness(1.08); }
-    [data-theme="light"] .btn-emerald { background-color: #059669; color: #ffffff; }
 
     /* Kontainer Matriks */
     .matrix-main {
@@ -490,7 +393,7 @@
     }
     table.matrix-table td { vertical-align: middle; }
 
-    /* Kolom Sticky Kiri */
+    /* Kolom data tanpa freeze/sticky */
     .st-chk {
       position: static;
       width: 96px;
@@ -536,54 +439,12 @@
       align-items: center;
       justify-content: center;
     }
-    .btn-del-row:hover {
-      background: var(--rose);
-      color: #ffffff;
-    }
-    [data-theme="light"] .btn-del-row { color: #be123c; }
-
-    /* Edit inline pada baris Operasi */
-    .inline-edit-wrap {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .inline-edit-input {
-      width: 102px;
-      padding: 3px 6px;
-      border-radius: 5px;
-      text-align: right;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-main);
-      outline: none;
-    }
-    .inline-op {
-      background-color: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-    }
-    .inline-km {
-      background-color: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-    }
-    [data-theme="light"] .inline-op { background: #e3f2f6; border-color: #2b8ca3; }
-    [data-theme="light"] .inline-km { background: #e2f1ea; border-color: #2f855a; }
+    .btn-del-row:hover { background: var(--rose); color: #ffffff; }
 
     .row-selected { background-color: var(--row-selected-bg) !important; }
     .row-data { border-bottom: 1px solid var(--border-main); }
     .row-data:hover { background-color: var(--row-hover-bg); }
 
-    .badge-master {
-      padding: 1px 6px;
-      border-radius: 4px;
-      background-color: var(--emerald);
-      color: #020617;
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    /* Baris sub-label ringkas di atas data rows (ikut scroll horizontal bebas) */
     .sub-header-row {
       background-color: var(--hdr-sub-bg);
       border-bottom: 1px solid var(--border-light);
@@ -624,7 +485,6 @@
       font-size: 12px;
     }
 
-    /* Responsif Mobile */
     @media (max-width: 640px) {
       .input-card { width: 100%; }
       .input-card input.num-input { width: 120px; }
@@ -662,6 +522,7 @@
           <button type="button" id="main-menu-operasi" onclick="switchMainMenu('OPERASI')" class="menu-tab-btn">Template Operasi</button>
           <button type="button" id="main-menu-rwirwj" onclick="switchMainMenu('RWIRWJ')" class="menu-tab-btn">RWI | RWJ</button>
           <button type="button" id="main-menu-konsul" onclick="switchMainMenu('KONSUL')" class="menu-tab-btn">Konsul</button>
+          <button type="button" id="main-menu-penmed" onclick="switchMainMenu('PENMED')" class="menu-tab-btn">Penmed</button>
         </div>
       </div>
     </div>
@@ -695,11 +556,9 @@
     <main class="matrix-main">
       <div id="flatGridViewport" class="grid-viewport">
         <div id="flatVirtualTrack" style="position:relative;">
-          <table class="matrix-table">
-            <tbody id="flatMatrixTbody"></tbody>
-          </table>
+          <table class="matrix-table"><tbody id="flatMatrixTbody"></tbody></table>
         </div>
-        <div id="flatEmptyState" class="empty-state hidden">Belum ada baris data. Masukkan angka di atas lalu klik <b>+ Tambah Baris</b> (atau tekan <b>Enter</b>).</div>
+        <div id="flatEmptyState" class="empty-state hidden">Belum ada baris data. Masukkan angka di atas lalu klik <b>+ Tambah Baris</b>.</div>
       </div>
     </main>
   </div>
@@ -741,9 +600,7 @@
     <main class="matrix-main">
       <div id="opGridViewport" class="grid-viewport">
         <div id="opVirtualTrack" style="position:relative;">
-          <table class="matrix-table">
-            <tbody id="opMatrixTbody"></tbody>
-          </table>
+          <table class="matrix-table"><tbody id="opMatrixTbody"></tbody></table>
         </div>
         <div id="opEmptyState" class="empty-state hidden">Belum ada baris operasi. Isi <b>dokter operator</b> &amp; <b>kamar operasi</b> lalu klik <b>+ Tambah Baris</b>.</div>
       </div>
@@ -788,16 +645,14 @@
     <main class="matrix-main">
       <div id="rwiGridViewport" class="grid-viewport">
         <div id="rwiVirtualTrack" style="position:relative;">
-          <table class="matrix-table">
-            <tbody id="rwiMatrixTbody"></tbody>
-          </table>
+          <table class="matrix-table"><tbody id="rwiMatrixTbody"></tbody></table>
         </div>
         <div id="rwiEmptyState" class="empty-state hidden">Belum ada baris data RWI | RWJ. Masukkan tarif lalu klik <b>+ Tambah Baris</b>.</div>
       </div>
     </main>
   </div>
 
-  <!-- MENU 4: KONSUL (SATU DAFTAR TERPADU) -->
+  <!-- MENU 4: KONSUL -->
   <div id="view-konsul" class="hidden flex-1 flex flex-col">
     <div class="control-strip">
       <div class="control-inner">
@@ -825,11 +680,48 @@
     <main class="matrix-main">
       <div id="konsulGridViewport" class="grid-viewport">
         <div id="konsulVirtualTrack" style="position:relative;">
-          <table class="matrix-table">
-            <tbody id="konsulMatrixTbody"></tbody>
-          </table>
+          <table class="matrix-table"><tbody id="konsulMatrixTbody"></tbody></table>
         </div>
         <div id="konsulEmptyState" class="empty-state hidden">Belum ada baris data Konsul. Pilih tipe lalu masukkan tarif dan klik <b>+ Tambah Baris</b>.</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MENU 5: PENMED (LAB & RAD) -->
+  <div id="view-penmed" class="hidden flex-1 flex flex-col">
+    <div class="control-strip">
+      <div class="control-inner">
+        <div class="option-pills">
+          <button type="button" id="penmed-tab-0" onclick="selectPenmedBlock(0)" class="option-pill-btn active">1. LAB</button>
+          <button type="button" id="penmed-tab-1" onclick="selectPenmedBlock(1)" class="option-pill-btn">2. RAD</button>
+        </div>
+        <div class="control-group">
+          <select id="penmed_rad_type" class="hidden select-mini" aria-label="Pilih jenis RAD" onchange="onPenmedRadTypeChange()">
+            <option value="XXX">XXX (DR 0%)</option>
+            <option value="MRI">MRI / CTSCAN (DR 20%)</option>
+            <option value="DENTAL">DENTAL / MAMMO / UMUM (DR 30%)</option>
+            <option value="USG">UROFLOW / USG (DR 40%)</option>
+            <option value="DOKTER">DOKTER (DR 75%)</option>
+            <option value="DOKTER_09">DOKTER 0.9 (DR 90%/95%)</option>
+          </select>
+          <div class="input-card theme-cyan">
+            <label for="penmed_draft_tarif">tarif dasar</label>
+            <input type="text" inputmode="numeric" class="num-input" id="penmed_draft_tarif" placeholder="0" oninput="handleNumericInput(this)" onkeydown="if(event.key==='Enter') addPenmedRow()" />
+          </div>
+          <button type="button" onclick="addPenmedRow()" class="btn btn-add">+ Tambah Baris</button>
+          <button type="button" onclick="copyPenmedSelectedRows()" class="btn btn-cyan">
+            <span id="penmed-copy-label">Copy ke Excel (0 baris)</span>
+          </button>
+          <button type="button" onclick="resetPenmedRows()" class="btn btn-dark">Reset</button>
+        </div>
+      </div>
+    </div>
+    <main class="matrix-main">
+      <div id="penmedGridViewport" class="grid-viewport">
+        <div id="penmedVirtualTrack" style="position:relative;">
+          <table class="matrix-table"><tbody id="penmedMatrixTbody"></tbody></table>
+        </div>
+        <div id="penmedEmptyState" class="empty-state hidden">Belum ada baris Penmed. Pilih <b>LAB</b> atau <b>RAD</b>, isi <b>tarif dasar</b>, lalu klik <b>+ Tambah Baris</b>.</div>
       </div>
     </main>
   </div>
@@ -911,8 +803,22 @@
       { id: "alat",  label: "Pemakaian Alat:12",      cols: ["DR", "RS", "TOTAL"] }
     ];
     const OP_SUB_NAMES = [];
-    const OP_SUB_GRP_ID = [];
-    OP_COLUMN_GROUPS.forEach(g => g.cols.forEach(c => { OP_SUB_NAMES.push(c); OP_SUB_GRP_ID.push(g.id); }));
+    OP_COLUMN_GROUPS.forEach(g => g.cols.forEach(c => OP_SUB_NAMES.push(c)));
+
+    // Konfigurasi 44 kelas untuk sheet 'penmed' (pengali CEILING 1000 & split DOKTER 0.9)
+    const PENMED_CLASS_CONFIG = [
+      { mult: 1.0,  dr09: 0.90 }, { mult: 1.4,  dr09: 0.95 }, { mult: 1.4,  dr09: 0.95 }, { mult: 1.25, dr09: 0.95 },
+      { mult: 1.25, dr09: 0.95 }, { mult: 1.25, dr09: 0.95 }, { mult: 1.4,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 },
+      { mult: 1.25, dr09: 0.95 }, { mult: 1.25, dr09: 0.95 }, { mult: 1.1,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 },
+      { mult: 1.0,  dr09: 0.95 }, { mult: 1.25, dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.25, dr09: 0.95 },
+      { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 },
+      { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.4,  dr09: 0.95 },
+      { mult: 1.4,  dr09: 0.95 }, { mult: 1.25, dr09: 0.95 }, { mult: 1.1,  dr09: 0.95 }, { mult: 1.1,  dr09: 0.95 },
+      { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 },
+      { mult: 1.25, dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.25, dr09: 0.95 }, { mult: 1.1,  dr09: 0.95 },
+      { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 },
+      { mult: 1.0,  dr09: 0.95 }, { mult: 1.4,  dr09: 0.95 }, { mult: 1.25, dr09: 0.95 }, { mult: 1.0,  dr09: 0.95 }
+    ];
 
     // =====================================================================
     // 2. STATE, STORAGE & TEMA
@@ -924,6 +830,7 @@
     let flatActiveOption = 0;
     let opActiveOption = 0;
     let rwiActiveOption = 0;
+    let penmedActiveBlock = 0; // 0: LAB, 1: RAD
 
     let dynamicState = {
       flatRsRows: [],
@@ -931,7 +838,8 @@
       opRows: { 0: [], 1: [], 2: [] },
       rwiFullRsRows: [],
       rwiSharingRows: [],
-      konsulRows: []
+      konsulRows: [],
+      penmedRows: { 0: [], 1: [] }
     };
 
     function genId() {
@@ -945,9 +853,7 @@
       const labelEl = document.getElementById("theme-toggle-label");
       if (iconEl) iconEl.textContent = next === "dark" ? "☀️" : "🌙";
       if (labelEl) labelEl.textContent = next === "dark" ? "Light" : "Dark";
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch (e) { /* abaikan error storage */ }
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
     }
 
     function toggleTheme() {
@@ -960,14 +866,12 @@
       try {
         const raw = localStorage.getItem(THEME_STORAGE_KEY);
         if (raw === "light" || raw === "dark") saved = raw;
-      } catch (e) { /* abaikan */ }
+      } catch (e) {}
       applyTheme(saved);
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(dynamicState));
-      } catch (e) { /* abaikan quota/error */ }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dynamicState)); } catch (e) {}
     }
 
     function loadState() {
@@ -986,8 +890,12 @@
         if (Array.isArray(parsed.rwiFullRsRows)) dynamicState.rwiFullRsRows = parsed.rwiFullRsRows;
         if (Array.isArray(parsed.rwiSharingRows)) dynamicState.rwiSharingRows = parsed.rwiSharingRows;
         if (Array.isArray(parsed.konsulRows)) dynamicState.konsulRows = parsed.konsulRows;
+        if (parsed.penmedRows && typeof parsed.penmedRows === "object") {
+          dynamicState.penmedRows[0] = Array.isArray(parsed.penmedRows[0]) ? parsed.penmedRows[0] : [];
+          dynamicState.penmedRows[1] = Array.isArray(parsed.penmedRows[1]) ? parsed.penmedRows[1] : [];
+        }
       } catch (e) {
-        console.warn("Gagal membaca localStorage, memakai state awal:", e);
+        console.warn("Gagal membaca localStorage:", e);
       }
     }
 
@@ -1019,16 +927,6 @@
         el.setSelectionRange(pos, pos);
       }
       return numVal;
-    }
-
-    function colIndexToLetter(idx) {
-      let n = idx + 1, str = "";
-      while (n > 0) {
-        const rem = (n - 1) % 26;
-        str = String.fromCharCode(65 + rem) + str;
-        n = Math.floor((n - 1) / 26);
-      }
-      return str;
     }
 
     function ceiling1000(val) {
@@ -1077,7 +975,8 @@
         FLAT:    { btn: "main-menu-flat",    view: "view-flat" },
         OPERASI: { btn: "main-menu-operasi", view: "view-operasi" },
         RWIRWJ:  { btn: "main-menu-rwirwj",  view: "view-rwirwj" },
-        KONSUL:  { btn: "main-menu-konsul",  view: "view-konsul" }
+        KONSUL:  { btn: "main-menu-konsul",  view: "view-konsul" },
+        PENMED:  { btn: "main-menu-penmed",  view: "view-penmed" }
       };
       Object.keys(map).forEach(k => {
         const b = document.getElementById(map[k].btn);
@@ -1092,6 +991,7 @@
       else if (menu === "OPERASI") renderOp(true);
       else if (menu === "RWIRWJ") renderRwi(true);
       else if (menu === "KONSUL") renderKonsul(true);
+      else if (menu === "PENMED") renderPenmed(true);
     }
 
     function getVirtualWindow(viewportId, stickyPx, classPx) {
@@ -1126,14 +1026,10 @@
       const nextOpt = idx === 1 ? 1 : 0;
       const changed = flatActiveOption !== nextOpt;
       flatActiveOption = nextOpt;
-      const b0 = document.getElementById("flat-tab-0");
-      const b1 = document.getElementById("flat-tab-1");
-      if (b0) b0.classList.toggle("active", flatActiveOption === 0);
-      if (b1) b1.classList.toggle("active", flatActiveOption === 1);
-      const cRs = document.getElementById("flat-card-rs");
-      const cDr = document.getElementById("flat-card-dr");
-      if (cRs) cRs.classList.toggle("hidden", flatActiveOption !== 0);
-      if (cDr) cDr.classList.toggle("hidden", flatActiveOption !== 1);
+      document.getElementById("flat-tab-0")?.classList.toggle("active", flatActiveOption === 0);
+      document.getElementById("flat-tab-1")?.classList.toggle("active", flatActiveOption === 1);
+      document.getElementById("flat-card-rs")?.classList.toggle("hidden", flatActiveOption !== 0);
+      document.getElementById("flat-card-dr")?.classList.toggle("hidden", flatActiveOption !== 1);
       if (changed) {
         if (flatActiveOption === 0) dynamicState.flatRsRows = [];
         else dynamicState.flatDrRows = [];
@@ -1173,7 +1069,7 @@
       showToast("Baris Flat dikosongkan.", "toast-cyan");
     }
 
-    function renderFlat(force) {
+    function renderFlat() {
       if (activeMainMenu !== "FLAT") return;
       const tbody = document.getElementById("flatMatrixTbody");
       const track = document.getElementById("flatVirtualTrack");
@@ -1186,30 +1082,24 @@
 
       if (list.length === 0) {
         tbody.innerHTML = "";
-        if (empty) empty.classList.remove("hidden");
+        empty?.classList.remove("hidden");
         return;
       }
-      if (empty) empty.classList.add("hidden");
+      empty?.classList.add("hidden");
 
       track.style.width = `${FLAT_STICKY + CLASSES.length * FLAT_CLS_PX}px`;
       const win = getVirtualWindow("flatGridViewport", FLAT_STICKY, FLAT_CLS_PX);
       const leftTD = win.leftPx > 0 ? `<td style="width:${win.leftPx}px;min-width:${win.leftPx}px;"></td>` : "";
       const rightTD = win.rightPx > 0 ? `<td style="width:${win.rightPx}px;min-width:${win.rightPx}px;"></td>` : "";
 
-      let html = "";
-      // Baris sub-label ringkas di atas data rows (tersinkronisasi virtual scroll)
       const subHdrCells = win.visClasses.map(cls => {
         const mCls = cls.isMaster ? " is-master" : "";
-        return SUB_COLS_7.map(s =>
-          `<td class="sub-header-cell${mCls}" style="width:${FLAT_SUB_PX}px;min-width:${FLAT_SUB_PX}px;">${s}</td>`
-        ).join("");
+        return SUB_COLS_7.map(s => `<td class="sub-header-cell${mCls}" style="width:${FLAT_SUB_PX}px;min-width:${FLAT_SUB_PX}px;">${s}</td>`).join("");
       }).join("");
-      html += `<tr class="sub-header-row"><td class="sub-header-corner">SUB</td>${leftTD}${subHdrCells}${rightTD}</tr>`;
+      let html = `<tr class="sub-header-row"><td class="sub-header-corner">SUB</td>${leftTD}${subHdrCells}${rightTD}</tr>`;
 
       list.forEach((r, idx) => {
-        const vals7 = flatActiveOption === 0
-          ? [0, r.val, 0, 0, 0, r.val, 0]
-          : [r.val, 0, 0, 0, 0, r.val, 0];
+        const vals7 = flatActiveOption === 0 ? [0, r.val, 0, 0, 0, r.val, 0] : [r.val, 0, 0, 0, 0, r.val, 0];
         const cells = win.visClasses.map(cls => {
           const mBg = cls.isMaster ? "background:var(--master-cell-bg);" : "";
           return vals7.map((v, sIdx) => {
@@ -1224,7 +1114,7 @@
         }).join("");
 
         html += `
-          <tr class="row-data ${r.checked ? 'row-selected' : ''}">
+          <tr class="row-data ${r.checked ? "row-selected" : ""}">
             <td class="st-chk">
               <div class="chk-row-wrap">
                 <label>
@@ -1244,39 +1134,12 @@
       const chosen = getFlatList().filter(r => r.checked);
       if (chosen.length === 0) { showToast("Ceklis minimal 1 baris dahulu.", "toast-amber"); return; }
       const tsv = chosen.map(r => {
-        const vals7 = flatActiveOption === 0
-          ? [0, r.val, 0, 0, 0, r.val, 0]
-          : [r.val, 0, 0, 0, 0, r.val, 0];
+        const vals7 = flatActiveOption === 0 ? [0, r.val, 0, 0, 0, r.val, 0] : [r.val, 0, 0, 0, 0, r.val, 0];
         const out = [];
         for (let c = 0; c < CLASSES.length; c++) out.push(...vals7);
         return out.join("\t");
       }).join("\n");
-      copyTextToClipboard(tsv, `Flat: ${chosen.length} baris (tanpa kolom A) tersalin.`);
-    }
-
-    function exportFlatXLSX() {
-      if (typeof XLSX === "undefined") { showToast("SheetJS belum siap, coba sebentar lagi.", "toast-amber"); return; }
-      const list = getFlatList();
-      if (list.length === 0) { showToast("Belum ada baris untuk diunduh.", "toast-amber"); return; }
-      const aoa = [];
-      const h1 = [], h2 = [];
-      CLASSES.forEach(c => {
-        h1.push(c.headerTop, "", "", "", "", "", "");
-        h2.push(...SUB_COLS_7);
-      });
-      aoa.push(h1, h2);
-      list.forEach(r => {
-        const vals7 = flatActiveOption === 0
-          ? [0, r.val, 0, 0, 0, r.val, 0]
-          : [r.val, 0, 0, 0, 0, r.val, 0];
-        const row = [];
-        for (let c = 0; c < CLASSES.length; c++) row.push(...vals7);
-        aoa.push(row);
-      });
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), flatActiveOption === 0 ? "FLAT RS" : "FLAT DR");
-      XLSX.writeFile(wb, flatActiveOption === 0 ? "Template_Flat_RS.xlsx" : "Template_Flat_DR.xlsx");
-      showToast("File Excel Flat berhasil diunduh.", "toast-emerald");
+      copyTextToClipboard(tsv, `Flat: ${chosen.length} baris tersalin.`);
     }
 
     // =====================================================================
@@ -1284,20 +1147,13 @@
     // =====================================================================
     const OP_STICKY = 96;
     const OP_SUB_PX = 74;
-    const OP_CLS_PX = 38 * OP_SUB_PX;
 
     function selectOpOption(idx) {
       const nextOpt = [0, 1, 2].includes(idx) ? idx : 0;
       const changed = opActiveOption !== nextOpt;
       opActiveOption = nextOpt;
-      [0, 1, 2].forEach(i => {
-        const b = document.getElementById(`op-tab-${i}`);
-        if (b) b.classList.toggle("active", i === nextOpt);
-      });
-      if (changed) {
-        dynamicState.opRows[nextOpt] = [];
-        saveState();
-      }
+      [0, 1, 2].forEach(i => document.getElementById(`op-tab-${i}`)?.classList.toggle("active", i === nextOpt));
+      if (changed) { dynamicState.opRows[nextOpt] = []; saveState(); }
       renderOp(true);
     }
 
@@ -1325,30 +1181,19 @@
         km: kmVal,
         checked: true
       });
-      if (pjEl) pjEl.value = "";
+      if (pjEl) { pjEl.value = ""; pjEl.focus(); }
       if (qlEl) qlEl.value = "";
-      if (pjEl) pjEl.focus();
       saveState();
       renderOp(true);
     }
 
-    function updateOpInline(id, field, el) {
-      const val = handleNumericInput(el);
-      const row = dynamicState.opRows[opActiveOption].find(r => r.id === id);
-      if (row) {
-        row[field] = val;
-        saveState();
-        renderOp(true);
-      }
-    }
-
     function toggleOpChk(id, checked) {
-      const row = dynamicState.opRows[opActiveOption].find(r => r.id === id);
+      const row = (dynamicState.opRows[opActiveOption] || []).find(r => r.id === id);
       if (row) { row.checked = checked; saveState(); renderOp(true); }
     }
 
     function deleteOpRow(id) {
-      dynamicState.opRows[opActiveOption] = dynamicState.opRows[opActiveOption].filter(r => r.id !== id);
+      dynamicState.opRows[opActiveOption] = (dynamicState.opRows[opActiveOption] || []).filter(r => r.id !== id);
       saveState();
       renderOp(true);
     }
@@ -1386,7 +1231,7 @@
       ];
     }
 
-    function renderOp(force) {
+    function renderOp() {
       if (activeMainMenu !== "OPERASI") return;
       const tbody = document.getElementById("opMatrixTbody");
       const track = document.getElementById("opVirtualTrack");
@@ -1399,23 +1244,20 @@
 
       if (list.length === 0) {
         tbody.innerHTML = "";
-        if (empty) empty.classList.remove("hidden");
+        empty?.classList.remove("hidden");
         return;
       }
-      if (empty) empty.classList.add("hidden");
+      empty?.classList.add("hidden");
 
-      const opColCount = OP_SUB_NAMES.length;
-      const opClsPx = opColCount * OP_SUB_PX;
+      const opClsPx = OP_SUB_NAMES.length * OP_SUB_PX;
       track.style.width = `${OP_STICKY + CLASSES.length * opClsPx}px`;
       const win = getVirtualWindow("opGridViewport", OP_STICKY, opClsPx);
       const leftTD = win.leftPx > 0 ? `<td style="width:${win.leftPx}px;min-width:${win.leftPx}px;padding:0;border:0;"></td>` : "";
       const rightTD = win.rightPx > 0 ? `<td style="width:${win.rightPx}px;min-width:${win.rightPx}px;padding:0;border:0;"></td>` : "";
-      // Baris sub-label ringkas di atas data rows (tersinkronisasi virtual scroll)
+
       const opSubHdrCells = win.visClasses.map(cls => {
         const mCls = cls.isMaster ? " is-master" : "";
-        return OP_SUB_NAMES.map(s =>
-          `<td class="sub-header-cell${mCls}" style="width:${OP_SUB_PX}px;min-width:${OP_SUB_PX}px;">${s}</td>`
-        ).join("");
+        return OP_SUB_NAMES.map(s => `<td class="sub-header-cell${mCls}" style="width:${OP_SUB_PX}px;min-width:${OP_SUB_PX}px;">${s}</td>`).join("");
       }).join("");
       let html = `<tr class="sub-header-row"><td class="sub-header-corner">SUB</td>${leftTD}${opSubHdrCells}${rightTD}</tr>`;
 
@@ -1436,7 +1278,7 @@
         }).join("");
 
         html += `
-          <tr class="row-data ${r.checked ? 'row-selected' : ''}">
+          <tr class="row-data ${r.checked ? "row-selected" : ""}">
             <td class="st-chk" title="${r.colA} • ${r.colB} | Op ${fmt(r.op)} • Km ${fmt(r.km)}">
               <div class="chk-row-wrap">
                 <label>
@@ -1457,35 +1299,10 @@
       if (chosen.length === 0) { showToast("Ceklis minimal 1 baris operasi.", "toast-amber"); return; }
       const tsv = chosen.map(r => {
         const out = [];
-        CLASSES.forEach(cls => {
-          computeOp38(r, cls).forEach(v => out.push(Math.round(v)));
-        });
+        CLASSES.forEach(cls => computeOp38(r, cls).forEach(v => out.push(Math.round(v))));
         return out.join("\t");
       }).join("\n");
-      copyTextToClipboard(tsv, `Template Operasi: ${chosen.length} baris (angka saja) tersalin.`);
-    }
-
-    function exportOpXLSX() {
-      if (typeof XLSX === "undefined") { showToast("SheetJS belum siap.", "toast-amber"); return; }
-      const list = dynamicState.opRows[opActiveOption] || [];
-      if (list.length === 0) { showToast("Belum ada baris operasi.", "toast-amber"); return; }
-      const aoa = [];
-      const h1 = ["Profil", "Penjamin"], h2 = ["", ""];
-      CLASSES.forEach(c => {
-        h1.push(opActiveOption === 1 ? c.headerMid : c.headerTop, ...new Array(37).fill(""));
-        h2.push(...OP_SUB_NAMES);
-      });
-      aoa.push(h1, h2);
-      list.forEach(r => {
-        const row = [r.colA, r.colB];
-        CLASSES.forEach(cls => computeOp38(r, cls).forEach(v => row.push(Math.round(v))));
-        aoa.push(row);
-      });
-      const names = ["UMUM", "cathlab", "Endoskopi"];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), names[opActiveOption]);
-      XLSX.writeFile(wb, `Template_Operasi_${names[opActiveOption]}.xlsx`);
-      showToast("File Excel Template Operasi berhasil diunduh.", "toast-emerald");
+      copyTextToClipboard(tsv, `Template Operasi: ${chosen.length} baris tersalin.`);
     }
 
     // =====================================================================
@@ -1503,14 +1320,10 @@
       const nextOpt = idx === 1 ? 1 : 0;
       const changed = rwiActiveOption !== nextOpt;
       rwiActiveOption = nextOpt;
-      const b0 = document.getElementById("rwi-tab-0");
-      const b1 = document.getElementById("rwi-tab-1");
-      if (b0) b0.classList.toggle("active", rwiActiveOption === 0);
-      if (b1) b1.classList.toggle("active", rwiActiveOption === 1);
-      const cFull = document.getElementById("rwi-card-fullrs");
-      const cShar = document.getElementById("rwi-sharing-wrap");
-      if (cFull) cFull.classList.toggle("hidden", rwiActiveOption !== 0);
-      if (cShar) cShar.classList.toggle("hidden", rwiActiveOption !== 1);
+      document.getElementById("rwi-tab-0")?.classList.toggle("active", rwiActiveOption === 0);
+      document.getElementById("rwi-tab-1")?.classList.toggle("active", rwiActiveOption === 1);
+      document.getElementById("rwi-card-fullrs")?.classList.toggle("hidden", rwiActiveOption !== 0);
+      document.getElementById("rwi-sharing-wrap")?.classList.toggle("hidden", rwiActiveOption !== 1);
       if (changed) {
         if (rwiActiveOption === 0) dynamicState.rwiFullRsRows = [];
         else dynamicState.rwiSharingRows = [];
@@ -1530,7 +1343,7 @@
       if (rwiActiveOption === 0) {
         const inp = document.getElementById("rwi_draft_fullrs");
         const val = parseFormattedNum(inp ? inp.value : "");
-        if (val <= 0) { showToast("Masukkan nominal tarif full rs.", "toast-amber"); return; }
+        if (val <= 0) { showToast("Masukkan nominal tarif dasar.", "toast-amber"); return; }
         dynamicState.rwiFullRsRows.push({ id: genId(), val, checked: true });
         if (inp) { inp.value = ""; inp.focus(); }
       } else {
@@ -1538,7 +1351,7 @@
         const sel = document.getElementById("rwi_draft_profile");
         const val = parseFormattedNum(inp ? inp.value : "");
         const sIdx = sel ? parseInt(sel.value, 10) || 0 : 0;
-        if (val <= 0) { showToast("Masukkan nominal tarif sharing.", "toast-amber"); return; }
+        if (val <= 0) { showToast("Masukkan nominal tarif dasar.", "toast-amber"); return; }
         dynamicState.rwiSharingRows.push({ id: genId(), sIdx, val, checked: true });
         if (inp) { inp.value = ""; inp.focus(); }
       }
@@ -1575,7 +1388,7 @@
       return [dr, total - dr, 0, 0, 0, total, 0];
     }
 
-    function renderRwi(force) {
+    function renderRwi() {
       if (activeMainMenu !== "RWIRWJ") return;
       const tbody = document.getElementById("rwiMatrixTbody");
       const track = document.getElementById("rwiVirtualTrack");
@@ -1588,21 +1401,19 @@
 
       if (list.length === 0) {
         tbody.innerHTML = "";
-        if (empty) empty.classList.remove("hidden");
+        empty?.classList.remove("hidden");
         return;
       }
-      if (empty) empty.classList.add("hidden");
+      empty?.classList.add("hidden");
 
       track.style.width = `${RWI_STICKY + CLASSES.length * RWI_CLS_PX}px`;
       const win = getVirtualWindow("rwiGridViewport", RWI_STICKY, RWI_CLS_PX);
       const leftTD = win.leftPx > 0 ? `<td style="width:${win.leftPx}px;min-width:${win.leftPx}px;"></td>` : "";
       const rightTD = win.rightPx > 0 ? `<td style="width:${win.rightPx}px;min-width:${win.rightPx}px;"></td>` : "";
-      // Baris sub-label ringkas di atas data rows (tersinkronisasi virtual scroll)
+
       const rwiSubHdrCells = win.visClasses.map(cls => {
         const mCls = cls.isMaster ? " is-master" : "";
-        return SUB_COLS_7.map(s =>
-          `<td class="sub-header-cell${mCls}" style="width:${RWI_SUB_PX}px;min-width:${RWI_SUB_PX}px;">${s}</td>`
-        ).join("");
+        return SUB_COLS_7.map(s => `<td class="sub-header-cell${mCls}" style="width:${RWI_SUB_PX}px;min-width:${RWI_SUB_PX}px;">${s}</td>`).join("");
       }).join("");
       let html = `<tr class="sub-header-row"><td class="sub-header-corner">SUB</td>${leftTD}${rwiSubHdrCells}${rightTD}</tr>`;
 
@@ -1621,8 +1432,8 @@
           }).join("");
         }).join("");
         html += `
-          <tr class="row-data ${r.checked ? 'row-selected' : ''}">
-            <td class="st-chk" title="${r.sIdx !== undefined ? 'Sharing idx ' + r.sIdx : 'FULL RS'} | Tarif ${fmt(r.val)}">
+          <tr class="row-data ${r.checked ? "row-selected" : ""}">
+            <td class="st-chk" title="${r.sIdx !== undefined ? "Sharing idx " + r.sIdx : "FULL RS"} | Tarif ${fmt(r.val)}">
               <div class="chk-row-wrap">
                 <label>
                   <input type="checkbox" ${r.checked ? "checked" : ""} onchange="toggleRwiChk('${r.id}', this.checked)" />
@@ -1645,30 +1456,11 @@
         CLASSES.forEach(cls => getRwiRow7(r, cls.idx).forEach(v => out.push(Math.round(v))));
         return out.join("\t");
       }).join("\n");
-      copyTextToClipboard(tsv, `RWI | RWJ: ${chosen.length} baris (tanpa kolom A) tersalin.`);
-    }
-
-    function exportRwiXLSX() {
-      if (typeof XLSX === "undefined") { showToast("SheetJS belum siap.", "toast-amber"); return; }
-      const list = getRwiList();
-      if (list.length === 0) { showToast("Belum ada baris RWI | RWJ.", "toast-amber"); return; }
-      const aoa = [];
-      const h1 = [], h2 = [];
-      CLASSES.forEach(c => { h1.push(c.headerTop, "", "", "", "", "", ""); h2.push(...SUB_COLS_7); });
-      aoa.push(h1, h2);
-      list.forEach(r => {
-        const row = [];
-        CLASSES.forEach(cls => getRwiRow7(r, cls.idx).forEach(v => row.push(Math.round(v))));
-        aoa.push(row);
-      });
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), rwiActiveOption === 0 ? "FULL RS" : "SHARING");
-      XLSX.writeFile(wb, rwiActiveOption === 0 ? "Template_RWI_FULL_RS.xlsx" : "Template_RWI_SHARING.xlsx");
-      showToast("File Excel RWI | RWJ berhasil diunduh.", "toast-emerald");
+      copyTextToClipboard(tsv, `RWI | RWJ: ${chosen.length} baris tersalin.`);
     }
 
     // =====================================================================
-    // 7. MENU 4: KONSUL (SATU DAFTAR TERPADU)
+    // 7. MENU 4: KONSUL
     // =====================================================================
     const KO_STICKY = 96;
     const KO_SUB_PX = 76;
@@ -1678,7 +1470,7 @@
       const sel = document.getElementById("konsul_draft_profile");
       const inp = document.getElementById("konsul_draft_val");
       const val = parseFormattedNum(inp ? inp.value : "");
-      if (val <= 0) { showToast("Masukkan nominal tarif konsul.", "toast-amber"); return; }
+      if (val <= 0) { showToast("Masukkan nominal tarif dasar.", "toast-amber"); return; }
       const parts = (sel ? sel.value : "Part time pribadi|0.90|0.95").split("|");
       dynamicState.konsulRows.push({
         id: genId(),
@@ -1700,6 +1492,11 @@
       showToast("Tipe konsul diganti, baris direset.", "toast-cyan");
     }
 
+    function toggleKonsulChk(id, checked) {
+      const row = dynamicState.konsulRows.find(r => r.id === id);
+      if (row) { row.checked = checked; saveState(); renderKonsul(true); }
+    }
+
     function deleteKonsulRow(id) {
       dynamicState.konsulRows = dynamicState.konsulRows.filter(r => r.id !== id);
       saveState();
@@ -1719,7 +1516,7 @@
       return [dr, r.val - dr, 0, 0, 0, r.val, 0];
     }
 
-    function renderKonsul(force) {
+    function renderKonsul() {
       if (activeMainMenu !== "KONSUL") return;
       const tbody = document.getElementById("konsulMatrixTbody");
       const track = document.getElementById("konsulVirtualTrack");
@@ -1732,21 +1529,19 @@
 
       if (list.length === 0) {
         tbody.innerHTML = "";
-        if (empty) empty.classList.remove("hidden");
+        empty?.classList.remove("hidden");
         return;
       }
-      if (empty) empty.classList.add("hidden");
+      empty?.classList.add("hidden");
 
       track.style.width = `${KO_STICKY + CLASSES.length * KO_CLS_PX}px`;
       const win = getVirtualWindow("konsulGridViewport", KO_STICKY, KO_CLS_PX);
       const leftTD = win.leftPx > 0 ? `<td style="width:${win.leftPx}px;min-width:${win.leftPx}px;"></td>` : "";
       const rightTD = win.rightPx > 0 ? `<td style="width:${win.rightPx}px;min-width:${win.rightPx}px;"></td>` : "";
-      // Baris sub-label ringkas di atas data rows (tersinkronisasi virtual scroll)
+
       const koSubHdrCells = win.visClasses.map(cls => {
         const mCls = cls.isMaster ? " is-master" : "";
-        return SUB_COLS_7.map(s =>
-          `<td class="sub-header-cell${mCls}" style="width:${KO_SUB_PX}px;min-width:${KO_SUB_PX}px;">${s}</td>`
-        ).join("");
+        return SUB_COLS_7.map(s => `<td class="sub-header-cell${mCls}" style="width:${KO_SUB_PX}px;min-width:${KO_SUB_PX}px;">${s}</td>`).join("");
       }).join("");
       let html = `<tr class="sub-header-row"><td class="sub-header-corner">SUB</td>${leftTD}${koSubHdrCells}${rightTD}</tr>`;
 
@@ -1765,7 +1560,7 @@
           }).join("");
         }).join("");
         html += `
-          <tr class="row-data ${r.checked ? 'row-selected' : ''}">
+          <tr class="row-data ${r.checked ? "row-selected" : ""}">
             <td class="st-chk" title="${r.label}">
               <div class="chk-row-wrap">
                 <label>
@@ -1789,30 +1584,166 @@
         CLASSES.forEach(cls => getKonsulRow7(r, cls.idx).forEach(v => out.push(Math.round(v))));
         return out.join("\t");
       }).join("\n");
-      copyTextToClipboard(tsv, `Konsul: ${chosen.length} baris (tanpa kolom A) tersalin.`);
-    }
-
-    function exportKonsulXLSX() {
-      if (typeof XLSX === "undefined") { showToast("SheetJS belum siap.", "toast-amber"); return; }
-      const list = dynamicState.konsulRows;
-      if (list.length === 0) { showToast("Belum ada baris Konsul.", "toast-amber"); return; }
-      const aoa = [];
-      const h1 = ["Tipe"], h2 = [""];
-      CLASSES.forEach(c => { h1.push(c.headerTop, "", "", "", "", "", ""); h2.push(...SUB_COLS_7); });
-      aoa.push(h1, h2);
-      list.forEach(r => {
-        const row = [r.label];
-        CLASSES.forEach(cls => getKonsulRow7(r, cls.idx).forEach(v => row.push(Math.round(v))));
-        aoa.push(row);
-      });
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "KONSUL");
-      XLSX.writeFile(wb, "Template_Konsul.xlsx");
-      showToast("File Excel Konsul berhasil diunduh.", "toast-emerald");
+      copyTextToClipboard(tsv, `Konsul: ${chosen.length} baris tersalin.`);
     }
 
     // =====================================================================
-    // 8. INISIALISASI EVENT & STARTUP
+    // 8. MENU 5: PENMED (LAB & RAD - FORMATARIF-2.XLSX)
+    // =====================================================================
+    const PM_STICKY = 96;
+    const PM_SUB_PX = 76;
+    const PM_CLS_PX = 7 * PM_SUB_PX;
+
+    function selectPenmedBlock(blockIdx) {
+      const next = blockIdx === 1 ? 1 : 0;
+      const changed = penmedActiveBlock !== next;
+      penmedActiveBlock = next;
+      document.getElementById("penmed-tab-0")?.classList.toggle("active", next === 0);
+      document.getElementById("penmed-tab-1")?.classList.toggle("active", next === 1);
+      document.getElementById("penmed_rad_type")?.classList.toggle("hidden", next !== 1);
+      if (changed) {
+        dynamicState.penmedRows[next] = [];
+        saveState();
+      }
+      renderPenmed(true);
+    }
+
+    function onPenmedRadTypeChange() {
+      dynamicState.penmedRows[1] = [];
+      saveState();
+      renderPenmed(true);
+      showToast("Jenis RAD diganti, baris direset.", "toast-cyan");
+    }
+
+    function addPenmedRow() {
+      const inp = document.getElementById("penmed_draft_tarif");
+      const val = parseFormattedNum(inp ? inp.value : "");
+      if (val <= 0) { showToast("Masukkan nominal tarif dasar.", "toast-amber"); return; }
+      const radType = penmedActiveBlock === 1
+        ? (document.getElementById("penmed_rad_type")?.value || "XXX")
+        : "LAB";
+      dynamicState.penmedRows[penmedActiveBlock].push({
+        id: genId(),
+        block: penmedActiveBlock,
+        radType,
+        val,
+        checked: true
+      });
+      if (inp) { inp.value = ""; inp.focus(); }
+      saveState();
+      renderPenmed(true);
+    }
+
+    function togglePenmedChk(id, checked) {
+      const row = (dynamicState.penmedRows[penmedActiveBlock] || []).find(r => r.id === id);
+      if (row) { row.checked = checked; saveState(); renderPenmed(true); }
+    }
+
+    function deletePenmedRow(id) {
+      dynamicState.penmedRows[penmedActiveBlock] = (dynamicState.penmedRows[penmedActiveBlock] || []).filter(r => r.id !== id);
+      saveState();
+      renderPenmed(true);
+    }
+
+    function resetPenmedRows() {
+      dynamicState.penmedRows[penmedActiveBlock] = [];
+      saveState();
+      renderPenmed(true);
+      showToast("Baris Penmed dikosongkan.", "toast-cyan");
+    }
+
+    function getPenmedRow7(r, clsIdx) {
+      const cfg = PENMED_CLASS_CONFIG[clsIdx] || { mult: 1.0, dr09: 0.95 };
+      const isDoctor = r.block === 1 && (r.radType === "DOKTER" || r.radType === "DOKTER_09");
+      const total = isDoctor ? r.val : (cfg.mult === 1.0 ? r.val : ceiling1000(r.val * cfg.mult));
+
+      let drPct = 0;
+      if (r.block === 1) {
+        if (r.radType === "MRI") drPct = 0.20;
+        else if (r.radType === "DENTAL") drPct = 0.30;
+        else if (r.radType === "USG") drPct = 0.40;
+        else if (r.radType === "DOKTER") drPct = 0.75;
+        else if (r.radType === "DOKTER_09") drPct = clsIdx === 0 ? 0.90 : cfg.dr09;
+      }
+      const dr = Math.round(total * drPct);
+      const rs = total - dr;
+      return [dr, rs, 0, 0, 0, total, 0];
+    }
+
+    function renderPenmed() {
+      if (activeMainMenu !== "PENMED") return;
+      const tbody = document.getElementById("penmedMatrixTbody");
+      const track = document.getElementById("penmedVirtualTrack");
+      const empty = document.getElementById("penmedEmptyState");
+      const list = dynamicState.penmedRows[penmedActiveBlock] || [];
+      const lbl = document.getElementById("penmed-copy-label");
+      const checkedCount = list.filter(r => r.checked).length;
+      if (lbl) lbl.textContent = `Copy ke Excel (${checkedCount} baris)`;
+      if (!tbody || !track) return;
+
+      if (list.length === 0) {
+        tbody.innerHTML = "";
+        empty?.classList.remove("hidden");
+        return;
+      }
+      empty?.classList.add("hidden");
+
+      track.style.width = `${PM_STICKY + CLASSES.length * PM_CLS_PX}px`;
+      const win = getVirtualWindow("penmedGridViewport", PM_STICKY, PM_CLS_PX);
+      const leftTD = win.leftPx > 0 ? `<td style="width:${win.leftPx}px;min-width:${win.leftPx}px;"></td>` : "";
+      const rightTD = win.rightPx > 0 ? `<td style="width:${win.rightPx}px;min-width:${win.rightPx}px;"></td>` : "";
+
+      const pmSubHdrCells = win.visClasses.map(cls => {
+        const mCls = cls.isMaster ? " is-master" : "";
+        return SUB_COLS_7.map(s => `<td class="sub-header-cell${mCls}" style="width:${PM_SUB_PX}px;min-width:${PM_SUB_PX}px;">${s}</td>`).join("");
+      }).join("");
+      let html = `<tr class="sub-header-row"><td class="sub-header-corner">SUB</td>${leftTD}${pmSubHdrCells}${rightTD}</tr>`;
+
+      list.forEach((r, idx) => {
+        const cells = win.visClasses.map(cls => {
+          const vals7 = getPenmedRow7(r, cls.idx);
+          const mBg = cls.isMaster ? "background:var(--master-cell-bg);" : "";
+          return vals7.map((v, sIdx) => {
+            let st = `color:var(--text-dim);${mBg}`;
+            if (v > 0) {
+              if (sIdx === 0) st = "color:var(--amber);font-weight:600;";
+              else if (sIdx === 1) st = "color:var(--cyan);font-weight:600;";
+              else if (sIdx === 5) st = "color:var(--emerald);font-weight:700;";
+            }
+            return `<td style="width:${PM_SUB_PX}px;min-width:${PM_SUB_PX}px;padding:6px 8px;text-align:right;font-family:var(--font-mono);border-right:1px solid var(--border-main);${st}">${fmt(v)}</td>`;
+          }).join("");
+        }).join("");
+
+        html += `
+          <tr class="row-data ${r.checked ? "row-selected" : ""}">
+            <td class="st-chk" title="${r.block === 0 ? "LAB" : "RAD - " + r.radType} | Tarif ${fmt(r.val)}">
+              <div class="chk-row-wrap">
+                <label>
+                  <input type="checkbox" ${r.checked ? "checked" : ""} onchange="togglePenmedChk('${r.id}', this.checked)" />
+                  <span>R${idx + 1}</span>
+                </label>
+                <button type="button" class="btn-del-row" title="Hapus" onclick="deletePenmedRow('${r.id}')">×</button>
+              </div>
+            </td>
+            ${leftTD}${cells}${rightTD}
+          </tr>`;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function copyPenmedSelectedRows() {
+      const chosen = (dynamicState.penmedRows[penmedActiveBlock] || []).filter(r => r.checked);
+      if (chosen.length === 0) { showToast("Ceklis minimal 1 baris Penmed.", "toast-amber"); return; }
+      const tsv = chosen.map(r => {
+        const out = [];
+        CLASSES.forEach(cls => getPenmedRow7(r, cls.idx).forEach(v => out.push(Math.round(v))));
+        return out.join("\t");
+      }).join("\n");
+      copyTextToClipboard(tsv, `Penmed: ${chosen.length} baris tersalin.`);
+    }
+
+    // =====================================================================
+    // 9. INISIALISASI EVENT & STARTUP
     // =====================================================================
     (function initApp() {
       loadTheme();
@@ -1826,12 +1757,14 @@
       bindScroll("opGridViewport", renderOp);
       bindScroll("rwiGridViewport", renderRwi);
       bindScroll("konsulGridViewport", renderKonsul);
+      bindScroll("penmedGridViewport", renderPenmed);
 
       window.addEventListener("resize", () => {
         if (activeMainMenu === "FLAT") renderFlat(true);
         else if (activeMainMenu === "OPERASI") renderOp(true);
         else if (activeMainMenu === "RWIRWJ") renderRwi(true);
         else if (activeMainMenu === "KONSUL") renderKonsul(true);
+        else if (activeMainMenu === "PENMED") renderPenmed(true);
       });
 
       switchMainMenu("FLAT");
